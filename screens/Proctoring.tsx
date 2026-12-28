@@ -78,10 +78,18 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
   const [qrLoading, setQrLoading] = useState(false);
   const [qrOriginIp, setQrOriginIp] = useState<string>('');
   const [currentLanIp, setCurrentLanIp] = useState<string>('');
+  const isRemoteHttpsOrigin =
+    typeof window !== 'undefined' &&
+    window.location.protocol === 'https:' &&
+    !/^(localhost|127\.0\.0\.1|0\.0\.0\.0|10\.|192\.168\.|172\.(1[6-9]|2\d|3[01])\.)/i.test(
+      window.location.hostname
+    );
   const [customOrigin, setCustomOrigin] = useState<string>(window.location.origin);
-  const [connectionMode, setConnectionMode] = useState<'tunnel' | 'lan'>('lan');
+  const [connectionMode, setConnectionMode] = useState<'tunnel' | 'lan'>(
+    isRemoteHttpsOrigin ? 'tunnel' : 'lan'
+  );
   const [lanUrl, setLanUrl] = useState<string>('');
-  const [publicUrl, setPublicUrl] = useState<string>('');
+  const [publicUrl, setPublicUrl] = useState<string>(isRemoteHttpsOrigin ? window.location.origin : '');
   const [mobileOriginNote, setMobileOriginNote] = useState<string | null>(null);
   const [copiedUrl, setCopiedUrl] = useState(false);
   const [cloudHealth, setCloudHealth] = useState<any>(null);
@@ -93,8 +101,8 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
 
   const cameraRef = useRef<CameraHandle>(null);
   const lastMobileFrameSeqRef = useRef<number>(0);
-  const originAutoDetectedRef = useRef(false);
-  const connectionModeRef = useRef<'tunnel' | 'lan'>('lan');
+  const originAutoDetectedRef = useRef(isRemoteHttpsOrigin);
+  const connectionModeRef = useRef<'tunnel' | 'lan'>(isRemoteHttpsOrigin ? 'tunnel' : 'lan');
 
   useEffect(() => {
     connectionModeRef.current = connectionMode;
@@ -219,7 +227,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
         setLiveMobileAlert(st.live_mobile_alert || null);
         if (st.lan_ip) setCurrentLanIp(st.lan_ip);
         if (st.lan_url) setLanUrl(st.lan_url);
-        if (st.public_url) setPublicUrl(st.public_url);
+        if (st.public_url && !isRemoteHttpsOrigin) setPublicUrl(st.public_url);
         if (st.mobile_note !== undefined) setMobileOriginNote(st.mobile_note || null);
         // Never leave localhost/127.0.0.1 as the QR base URL — auto-replace with detected LAN HTTPS (:3443) or tunnel origin
         if (!originAutoDetectedRef.current) {
@@ -435,7 +443,9 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
     const modeToUse = overrideMode || connectionMode;
     const originToUse = (
       overrideOrigin ??
-      (modeToUse === 'lan' ? (lanUrl || customOrigin) : (publicUrl || customOrigin)) ??
+      (modeToUse === 'lan'
+        ? (lanUrl || customOrigin)
+        : (isRemoteHttpsOrigin ? window.location.origin : (publicUrl || customOrigin))) ??
       window.location.origin
     ).trim();
     setQrLoading(true);
@@ -452,7 +462,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
         setCurrentLanIp(res.lan_ip);
       }
       if (res.lan_url) setLanUrl(res.lan_url);
-      if (res.public_url) setPublicUrl(res.public_url);
+      if (res.public_url && !isRemoteHttpsOrigin) setPublicUrl(res.public_url);
       if (res.mobile_note !== undefined) setMobileOriginNote(res.mobile_note || null);
       setQrExpiresAt(new Date(res.expires_at).getTime());
       setQrSecondsLeft(res.ttl_seconds || 300);
@@ -473,7 +483,10 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
   const handleSelectConnectionMode = async (mode: 'tunnel' | 'lan') => {
     setConnectionMode(mode);
     connectionModeRef.current = mode;
-    const nextOrigin = mode === 'lan' ? (lanUrl || customOrigin) : (publicUrl || customOrigin);
+    const nextOrigin =
+      mode === 'lan'
+        ? (lanUrl || customOrigin)
+        : (isRemoteHttpsOrigin ? window.location.origin : (publicUrl || customOrigin));
     if (nextOrigin) {
       setCustomOrigin(nextOrigin);
     }
@@ -524,15 +537,15 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
 
   if (isMobile) {
     return (
-      <div className="min-h-screen bg-[#111217] text-white flex flex-col items-center justify-center p-8 text-center">
-        <Laptop className="w-14 h-14 text-[#c3f53c] mb-5" />
+      <div className="min-h-screen bg-[#1C1B1A] text-white flex flex-col items-center justify-center p-8 text-center">
+        <Laptop className="w-14 h-14 text-[#CED4B8] mb-5" />
         <h1 className="text-2xl font-black font-display mb-2">Laptop Required for Examination</h1>
         <p className="text-slate-400 max-w-md text-sm">
           The laptop acts as your primary examination device. Your mobile phone is paired only as the secondary invigilation camera by scanning the QR code on your laptop screen.
         </p>
         <button
           onClick={() => onNavigate('/dashboard')}
-          className="mt-6 px-5 py-3 rounded-xl bg-[#c3f53c] text-[#111217] text-xs font-black uppercase tracking-widest"
+          className="mt-6 px-5 py-3 rounded-xl bg-[#CED4B8] text-[#111217] text-xs font-black uppercase tracking-widest"
         >
           Return to Dashboard
         </button>
@@ -641,7 +654,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
           <section className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col gap-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-slate-900 text-[#c3f53c] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-slate-900 text-[#CED4B8] flex items-center justify-center">
                   <Camera className="w-4 h-4" />
                 </div>
                 <div>
@@ -694,7 +707,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
               <button
                 onClick={handleEnrollFaceIdentity}
                 disabled={!laptopCamConnected || !consentChecked || enrollingFace}
-                className="mt-auto w-full py-3 rounded-xl bg-[#c3f53c] text-slate-950 font-black text-xs uppercase tracking-wider disabled:opacity-40 flex items-center justify-center gap-2"
+                className="mt-auto w-full py-3 rounded-xl bg-[#CED4B8] text-slate-950 font-black text-xs uppercase tracking-wider disabled:opacity-40 flex items-center justify-center gap-2"
               >
                 {enrollingFace ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />}
                 Capture & Verify Student Face
@@ -705,7 +718,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
                 disabled={!laptopCamConnected || !consentChecked || verifyingFace}
                 className="mt-auto w-full py-3 rounded-xl bg-slate-900 text-white hover:bg-slate-800 font-black text-xs uppercase tracking-wider disabled:opacity-40 flex items-center justify-center gap-2"
               >
-                {verifyingFace ? <Loader2 className="w-4 h-4 animate-spin text-[#c3f53c]" /> : <UserCheck className="w-4 h-4 text-[#c3f53c]" />}
+                {verifyingFace ? <Loader2 className="w-4 h-4 animate-spin text-[#CED4B8]" /> : <UserCheck className="w-4 h-4 text-[#CED4B8]" />}
                 {faceVerified ? 'Re-Capture & Verify Face' : 'Capture & Verify Student Face'}
               </button>
             )}
@@ -715,7 +728,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
           <section className="bg-white border border-slate-200 rounded-2xl p-5 flex flex-col gap-4 shadow-sm">
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className="w-9 h-9 rounded-xl bg-slate-900 text-[#c3f53c] flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-slate-900 text-[#CED4B8] flex items-center justify-center">
                   <QrCode className="w-4 h-4" />
                 </div>
                 <div>
@@ -763,7 +776,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
                   </div>
                 )}
                 {mobileTelemetry && (
-                  <div className="bg-[#111217] rounded-xl p-2 space-y-1.5">
+                  <div className="bg-[#1C1B1A] rounded-xl p-2 space-y-1.5">
                     <TelemetryBadgeStrip telemetry={mobileTelemetry} />
                     <p className="text-[10px] font-mono text-slate-300 truncate">{mobileTelemetry.ai_status}</p>
                   </div>
@@ -848,7 +861,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
                   onClick={() => handleSelectConnectionMode('tunnel')}
                   className={`py-2 px-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
                     connectionMode === 'tunnel'
-                      ? 'bg-slate-900 text-[#c3f53c] border-slate-900'
+                      ? 'bg-slate-900 text-[#CED4B8] border-slate-900'
                       : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
@@ -859,7 +872,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
                   onClick={() => handleSelectConnectionMode('lan')}
                   className={`py-2 px-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
                     connectionMode === 'lan'
-                      ? 'bg-slate-900 text-[#c3f53c] border-slate-900'
+                      ? 'bg-slate-900 text-[#CED4B8] border-slate-900'
                       : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
                   }`}
                 >
@@ -894,7 +907,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
                   <button
                     type="button"
                     onClick={() => handleGenerateQR('lan', `https://${currentLanIp}:3443`)}
-                    className="px-2 py-1 rounded bg-slate-900 text-[#c3f53c] font-black shrink-0"
+                    className="px-2 py-1 rounded bg-slate-900 text-[#CED4B8] font-black shrink-0"
                   >
                     Refresh
                   </button>
@@ -917,16 +930,16 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
               disabled={qrLoading || !sessionId}
               className="mt-auto w-full py-3 rounded-xl bg-slate-900 text-white hover:bg-slate-800 font-black text-xs uppercase tracking-wider disabled:opacity-40 flex items-center justify-center gap-2"
             >
-              {qrLoading ? <Loader2 className="w-4 h-4 animate-spin text-[#c3f53c]" /> : <RefreshCw className="w-4 h-4 text-[#c3f53c]" />}
+              {qrLoading ? <Loader2 className="w-4 h-4 animate-spin text-[#CED4B8]" /> : <RefreshCw className="w-4 h-4 text-[#CED4B8]" />}
               {qrDataUrl ? 'Refresh QR Code' : 'Generate Unique QR Code'}
             </button>
           </section>
         </div>
 
         {/* Final Gate Action */}
-        <div className="bg-[#111217] text-white rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-slate-800">
+        <div className="bg-[#1C1B1A] text-white rounded-2xl p-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border border-slate-800">
           <div>
-            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#c3f53c] font-mono">
+            <p className="text-[10px] font-black uppercase tracking-[0.2em] text-[#CED4B8] font-mono">
               Mandatory Verification Gate
             </p>
             <h3 className="text-lg font-black font-display mt-0.5">
@@ -942,7 +955,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
           <button
             onClick={handleStartExam}
             disabled={!allMandatoryPassed || startingExam}
-            className="shrink-0 px-8 py-4 rounded-xl bg-[#c3f53c] text-[#111217] hover:bg-[#d2f963] disabled:opacity-35 disabled:cursor-not-allowed font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all"
+            className="shrink-0 px-8 py-4 rounded-xl bg-[#CED4B8] text-[#111217] hover:bg-[#BDC6A4] disabled:opacity-35 disabled:cursor-not-allowed font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 transition-all"
           >
             {startingExam ? <Loader2 className="w-4 h-4 animate-spin" /> : <ShieldCheck className="w-4 h-4" />}
             Start Examination

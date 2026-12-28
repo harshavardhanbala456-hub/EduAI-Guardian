@@ -407,7 +407,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
   if (isLoading) {
     return (
       <div className={`fixed inset-0 w-screen h-screen flex flex-col items-center justify-center font-sans z-[99999] ${
-        isDarkTheme ? 'bg-[#111217] text-white' : 'bg-white text-slate-800'
+        isDarkTheme ? 'bg-[#1C1B1A] text-white' : 'bg-white text-slate-800'
       }`}>
         <div className="text-center">
           <div className="w-12 h-12 border-4 border-[#06B6D4] border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
@@ -420,7 +420,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
   if (error || !challenge) {
     return (
       <div className={`fixed inset-0 w-screen h-screen flex flex-col items-center justify-center font-sans z-[99999] p-4 text-center ${
-        isDarkTheme ? 'bg-[#111217] text-white' : 'bg-white text-slate-800'
+        isDarkTheme ? 'bg-[#1C1B1A] text-white' : 'bg-white text-slate-800'
       }`}>
         <div className="w-14 h-14 rounded-2xl bg-red-950/40 border border-red-500/30 text-red-400 flex items-center justify-center mb-4">
           <AlertTriangle className="w-7 h-7" />
@@ -441,7 +441,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
 
   return (
     <div className={`fixed inset-0 w-screen h-screen flex flex-col font-sans select-none z-[9999] overflow-hidden ${
-      isDarkTheme ? 'bg-[#111217] text-slate-100' : 'bg-[#f8fafc] text-slate-800'
+      isDarkTheme ? 'bg-[#1C1B1A] text-slate-100' : 'bg-[#f8fafc] text-slate-800'
     }`}>
       
       {/* ── 1. GLOBAL TOP HEADER ROW ── */}
@@ -459,7 +459,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
           </button>
           <div className="h-4 w-px bg-slate-300/40"></div>
           <span className={`text-xs font-black uppercase tracking-widest font-mono ${
-            isDarkTheme ? 'text-[#c3f53c]' : 'text-slate-900'
+            isDarkTheme ? 'text-[#CED4B8]' : 'text-slate-900'
           }`}>{t('lab.coding_challenge')}</span>
         </div>
 
@@ -492,7 +492,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
               onClick={() => setActiveLeftTab('problem')}
               className={`flex-1 py-3 text-xs font-black uppercase tracking-wider border-b-2 font-mono transition-colors cursor-pointer ${
                 activeLeftTab === 'problem'
-                  ? (isDarkTheme ? 'border-[#c3f53c] text-white' : 'border-slate-900 text-slate-900')
+                  ? (isDarkTheme ? 'border-[#224228] text-white' : 'border-slate-900 text-slate-900')
                   : 'border-transparent text-slate-400 hover:text-slate-300'
               }`}
             >
@@ -502,7 +502,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
               onClick={() => setActiveLeftTab('submissions')}
               className={`flex-1 py-3 text-xs font-black uppercase tracking-wider border-b-2 font-mono transition-colors cursor-pointer ${
                 activeLeftTab === 'submissions'
-                  ? (isDarkTheme ? 'border-[#c3f53c] text-white' : 'border-slate-900 text-slate-900')
+                  ? (isDarkTheme ? 'border-[#224228] text-white' : 'border-slate-900 text-slate-900')
                   : 'border-transparent text-slate-400 hover:text-slate-300'
               }`}
             >
@@ -635,7 +635,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
                           onClick={() => handleLanguageChange(lang)}
                           className={`w-full text-left px-4 py-2.5 text-xs font-bold transition-colors flex items-center gap-3 cursor-pointer ${
                             lang.id === selectedLanguage.id 
-                              ? (isDarkTheme ? 'bg-[#c3f53c]/10 text-[#c3f53c]' : 'bg-slate-100 text-slate-900') 
+                              ? (isDarkTheme ? 'bg-[#CED4B8]/10 text-[#CED4B8]' : 'bg-slate-100 text-slate-900') 
                               : 'hover:bg-slate-300/10'
                           }`}
                         >
@@ -699,7 +699,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
                             onClick={() => { setFontSize(sz); setIsSettingsOpen(false); }}
                             className={`flex-1 py-1 text-xs border rounded-lg font-bold cursor-pointer transition-colors ${
                               fontSize === sz
-                                ? 'border-[#c3f53c] bg-[#c3f53c]/15 text-[#c3f53c]'
+                                ? 'border-[#224228] bg-[#CED4B8]/15 text-[#CED4B8]'
                                 : 'border-slate-300/30'
                             }`}
                           >
@@ -737,7 +737,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
                   onClick={() => setTerminalTab('results')}
                   className={`flex items-center gap-1.5 pb-2 pt-2.5 border-b-2 transition-colors cursor-pointer ${
                     terminalTab === 'results'
-                      ? 'border-[#c3f53c] text-white'
+                      ? 'border-[#224228] text-white'
                       : 'border-transparent text-slate-400'
                   }`}
                 >
@@ -748,7 +748,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
                   onClick={() => setTerminalTab('custom')}
                   className={`flex items-center gap-1.5 pb-2 pt-2.5 border-b-2 transition-colors cursor-pointer ${
                     terminalTab === 'custom'
-                      ? 'border-[#c3f53c] text-white'
+                      ? 'border-[#224228] text-white'
                       : 'border-transparent text-slate-400'
                   }`}
                 >
@@ -759,7 +759,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
                   onClick={() => setTerminalTab('raw')}
                   className={`flex items-center gap-1.5 pb-2 pt-2.5 border-b-2 transition-colors cursor-pointer ${
                     terminalTab === 'raw'
-                      ? 'border-[#c3f53c] text-white'
+                      ? 'border-[#224228] text-white'
                       : 'border-transparent text-slate-400'
                   }`}
                 >
@@ -846,7 +846,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
                         value={customNums}
                         onChange={(e) => setCustomNums(e.target.value)}
                         className={`w-full h-10 px-3 border rounded-xl font-mono text-xs focus:outline-none ${
-                          isDarkTheme ? 'bg-[#181a20] border-slate-800 text-white focus:border-[#c3f53c]' : 'bg-white border-slate-250 focus:border-slate-900'
+                          isDarkTheme ? 'bg-[#181a20] border-slate-800 text-white focus:border-[#224228]' : 'bg-white border-slate-250 focus:border-slate-900'
                         }`}
                         placeholder="[2, 7, 11, 15]"
                       />
@@ -858,7 +858,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
                         value={customTarget}
                         onChange={(e) => setCustomTarget(e.target.value)}
                         className={`w-full h-10 px-3 border rounded-xl font-mono text-xs focus:outline-none ${
-                          isDarkTheme ? 'bg-[#181a20] border-slate-800 text-white focus:border-[#c3f53c]' : 'bg-white border-slate-250 focus:border-slate-900'
+                          isDarkTheme ? 'bg-[#181a20] border-slate-800 text-white focus:border-[#224228]' : 'bg-white border-slate-250 focus:border-slate-900'
                         }`}
                         placeholder="9"
                       />
@@ -940,7 +940,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
                 <button
                   onClick={() => handleExecuteCode(true, false)}
                   disabled={isRunning || isSubmitting}
-                  className="px-6 py-2.5 bg-[#c3f53c] hover:bg-[#addb2c] text-slate-950 rounded-xl text-xs font-black tracking-widest uppercase transition-all shadow-md shadow-[#c3f53c]/15 cursor-pointer flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
+                  className="px-6 py-2.5 bg-[#CED4B8] hover:bg-[#2A72DE] text-slate-950 rounded-xl text-xs font-black tracking-widest uppercase transition-all shadow-md shadow-[#224228]/15 cursor-pointer flex items-center gap-2 hover:scale-[1.02] active:scale-[0.98]"
                 >
                   {isSubmitting ? (
                     <>
@@ -980,7 +980,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
             <p className={`text-xs font-semibold leading-relaxed mb-6 ${
               isDarkTheme ? 'text-slate-400' : 'text-slate-500'
             }`}>
-              {t('lab.submission_accepted_desc')}<span className="font-black text-white">{executionTime !== null ? `${executionTime - 300}ms` : '38ms'}</span>, beating <span className="font-black text-[#c3f53c]">98.4%</span>{t('lab.beating')}
+              {t('lab.submission_accepted_desc')}<span className="font-black text-white">{executionTime !== null ? `${executionTime - 300}ms` : '38ms'}</span>, beating <span className="font-black text-[#CED4B8]">98.4%</span>{t('lab.beating')}
             </p>
 
             <div className="flex flex-col gap-2 font-mono text-xs w-full">
@@ -998,7 +998,7 @@ export const PracticeLabScreen: React.FC<PracticeLabProps> = ({ onNavigate }) =>
                     onNavigate('/courses');
                   }
                 }}
-                className="w-full bg-[#c3f53c] hover:bg-[#addb2c] text-slate-950 transition-all font-black uppercase tracking-widest py-3.5 rounded-xl cursor-pointer shadow-lg shadow-[#c3f53c]/15"
+                className="w-full bg-[#CED4B8] hover:bg-[#2A72DE] text-slate-950 transition-all font-black uppercase tracking-widest py-3.5 rounded-xl cursor-pointer shadow-lg shadow-[#224228]/15"
               >
                 Continue to Next Module
               </button>

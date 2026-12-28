@@ -17,35 +17,11 @@ export const ProctoringWidget: React.FC<ProctoringWidgetProps> = ({ className = 
 
   useEffect(() => {
     startCamera();
-    
-    // Advanced Simulation Logic for Specific Alerts
-    const monitoringInterval = setInterval(() => {
-        if ((!hasPermission && !isSimulated) || status === 'error') return;
-
-        const rand = Math.random();
-        
-        // 5% chance of Mobile detection
-        if (rand > 0.95) {
-            triggerWarning('Mobile Detected', 'Unauthorized device visible in camera frame.');
-        } 
-        // 3% chance of Multiple people
-        else if (rand > 0.92 && rand <= 0.95) {
-             triggerWarning('2 People Detected', 'Only one person is allowed during the session.');
-        } 
-        // 2% chance of specific 'Sit Alone' warning
-        else if (rand > 0.90 && rand <= 0.92) {
-             triggerWarning('Sit Alone', 'Please ensure you are alone in the room to continue.');
-        }
-        else {
-             if (status === 'warning') {
-                 setStatus('active');
-                 setStatusMessage('Monitoring Active');
-             }
-        }
-    }, 8000); // Check every 8 seconds
-
-    return () => clearInterval(monitoringInterval);
-  }, [hasPermission, isSimulated, status]);
+    return () => {
+      const stream = videoRef.current?.srcObject as MediaStream | null;
+      stream?.getTracks().forEach((t) => t.stop());
+    };
+  }, []);
 
   const triggerWarning = (shortMsg: string, detailedMsg: string) => {
       if ((status as string) === 'error') return;

@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { getAccessToken } from '../../services/apiService';
+import { getAccessToken, resolveApiUrl } from '../../services/apiService';
 
 const BLOB_CACHE = new Map<string, string>();
 
@@ -24,11 +24,14 @@ export const AuthImage: React.FC<AuthImageProps> = ({
   fallback = null,
   onClick,
 }) => {
+  const isProtectedApiPath = (value: string) =>
+    value.startsWith('/api/') || /\/api\/proctoring\//i.test(value);
+
   const [resolvedUrl, setResolvedUrl] = useState<string | null>(() => {
     if (!src) return null;
     if (src.startsWith('data:') || src.startsWith('blob:')) return src;
-    if (!src.startsWith('/api/')) return src;
-    return BLOB_CACHE.get(src) || null;
+    if (!isProtectedApiPath(src)) return resolveApiUrl(src);
+    return BLOB_CACHE.get(resolveApiUrl(src)) || null;
   });
   const [failed, setFailed] = useState(false);
 
@@ -38,11 +41,16 @@ export const AuthImage: React.FC<AuthImageProps> = ({
       setResolvedUrl(null);
       return;
     }
-    if (src.startsWith('data:') || src.startsWith('blob:') || !src.startsWith('/api/')) {
+    if (src.startsWith('data:') || src.startsWith('blob:')) {
       setResolvedUrl(src);
       return;
     }
-    const cached = BLOB_CACHE.get(src);
+    const targetUrl = resolveApiUrl(src);
+    if (!isProtectedApiPath(src)) {
+      setResolvedUrl(targetUrl);
+      return;
+    }
+    const cached = BLOB_CACHE.get(targetUrl);
     if (cached) {
       setResolvedUrl(cached);
       return;
@@ -52,13 +60,13 @@ export const AuthImage: React.FC<AuthImageProps> = ({
     const load = async () => {
       try {
         const token = getAccessToken();
-        const res = await fetch(src, {
+        const res = await fetch(targetUrl, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const blob = await res.blob();
         const objUrl = URL.createObjectURL(blob);
-        BLOB_CACHE.set(src, objUrl);
+        BLOB_CACHE.set(targetUrl, objUrl);
         if (!cancelled) {
           setResolvedUrl(objUrl);
         }

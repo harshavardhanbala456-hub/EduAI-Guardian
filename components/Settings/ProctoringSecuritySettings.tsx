@@ -91,7 +91,7 @@ export const ProctoringSecuritySettings: React.FC = () => {
         <button
           onClick={handleRegisterLaptop}
           disabled={busy}
-          className="px-3.5 py-2 rounded-xl bg-slate-900 text-[#c3f53c] text-xs font-black flex items-center gap-1.5 shrink-0"
+          className="px-3.5 py-2 rounded-xl bg-slate-900 text-[#CED4B8] text-xs font-black flex items-center gap-1.5 shrink-0"
         >
           <Plus className="w-3.5 h-3.5" /> Authorize This Laptop
         </button>

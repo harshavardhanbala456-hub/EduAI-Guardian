@@ -480,7 +480,7 @@ export const PerformanceResultsView: React.FC<PerformanceResultsViewProps> = ({
               </div>
               <button 
                 onClick={onDownloadCertificate || (() => alert('Downloading certificate...'))}
-                className="w-full bg-[#c3f53c] hover:bg-[#addb2c] text-slate-950 py-3.5 rounded-xl font-black text-xs uppercase tracking-widest mt-6 hover:scale-[1.02] active:scale-[0.99] transition-all shadow-lg shadow-[#c3f53c]/10 flex items-center justify-center gap-2 relative z-10 cursor-pointer font-sans duration-200"
+                className="w-full bg-[#CED4B8] hover:bg-[#2A72DE] text-slate-950 py-3.5 rounded-xl font-black text-xs uppercase tracking-widest mt-6 hover:scale-[1.02] active:scale-[0.99] transition-all shadow-lg shadow-[#224228]/10 flex items-center justify-center gap-2 relative z-10 cursor-pointer font-sans duration-200"
               >
                 <Download className="w-4 h-4" /> Download Certificate
               </button>
@@ -550,7 +550,7 @@ export const PerformanceResultsView: React.FC<PerformanceResultsViewProps> = ({
             {/* Primary Action Button: Continue */}
             <button
               onClick={onContinue}
-              className="w-full py-4 bg-[#c3f53c] hover:bg-[#addb2c] text-slate-950 font-black rounded-xl text-xs uppercase tracking-widest font-sans flex items-center justify-center gap-2 cursor-pointer transition-all shadow-md shadow-[#c3f53c]/15 hover:scale-[1.01] active:scale-[0.99]"
+              className="w-full py-4 bg-[#CED4B8] hover:bg-[#2A72DE] text-slate-950 font-black rounded-xl text-xs uppercase tracking-widest font-sans flex items-center justify-center gap-2 cursor-pointer transition-all shadow-md shadow-[#224228]/15 hover:scale-[1.01] active:scale-[0.99]"
             >
               Continue Learning
               <ArrowRight className="w-4 h-4 text-slate-950" />

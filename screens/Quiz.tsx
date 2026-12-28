@@ -418,7 +418,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
                         <div className="mb-6 rounded-2xl border border-slate-800/80 overflow-hidden bg-slate-950 shadow-lg relative">
                           <div className="h-9 border-b border-slate-800 bg-slate-900 px-4 flex items-center justify-between font-mono text-[10px] uppercase font-black text-slate-400 tracking-wider">
                             <span>Python Environment</span>
-                            <span className="w-2.5 h-2.5 rounded-full bg-[#c3f53c] border border-[#c3f53c]/40 block shrink-0 animate-pulse" />
+                            <span className="w-2.5 h-2.5 rounded-full bg-[#CED4B8] border border-[#224228]/40 block shrink-0 animate-pulse" />
                           </div>
                           <pre className="p-4 overflow-x-auto text-xs text-slate-250 font-mono leading-relaxed select-text">
                             <code>{currentQuestion.code}</code>
@@ -437,7 +437,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
                               className={`
                                 p-4 border rounded-2xl flex items-center gap-3.5 cursor-pointer transition-[transform,border-color,background-color] duration-150 transform-gpu
                                 ${isOptionSelected
-                                  ? 'bg-[#f4fae8] border-[#c3f53c] text-slate-900 font-black shadow-[0_4px_12px_rgba(195,245,60,0.1)] hover:scale-[1.002]'
+                                  ? 'bg-[#EDF1E8] border-[#224228] text-slate-900 font-black shadow-[0_4px_12px_rgba(195,245,60,0.1)] hover:scale-[1.002]'
                                   : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:border-slate-300 hover:scale-[1.002]'
                                 }
                               `}
@@ -449,7 +449,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
                                   : 'border-slate-300 bg-white'
                               }`}>
                                 {isOptionSelected ? (
-                                  <div className="w-1.5 h-1.5 rounded-full bg-[#c3f53c] animate-fade-in" />
+                                  <div className="w-1.5 h-1.5 rounded-full bg-[#CED4B8] animate-fade-in" />
                                 ) : null}
                               </div>
                               <span className="font-extrabold text-slate-450 font-mono w-4 shrink-0 uppercase tracking-wider">{opt.letter}.</span>
@@ -500,7 +500,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
                     {currentIdx === quizQuestions.length - 1 ? (
                       <button
                         onClick={handleFinishQuiz}
-                        className="px-6 py-3 bg-[#c3f53c] hover:bg-[#addb2c] text-slate-950 rounded-xl transition-colors duration-150 flex items-center gap-2 cursor-pointer font-black shadow-sm"
+                        className="px-6 py-3 bg-[#CED4B8] hover:bg-[#2A72DE] text-slate-950 rounded-xl transition-colors duration-150 flex items-center gap-2 cursor-pointer font-black shadow-sm"
                       >
                         Submit Quiz
                         <ChevronRight className="w-4 h-4 text-slate-950" />
@@ -549,7 +549,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
                         } else if (isFlagged) {
                           btnCls = "bg-amber-50 text-amber-800 border-amber-200 font-bold";
                         } else if (isAnswered) {
-                          btnCls = "bg-[#f4fae8] text-slate-900 border-[#d6f0a0] font-bold";
+                          btnCls = "bg-[#EDF1E8] text-slate-900 border-[#CED4B8] font-bold";
                         } else {
                           btnCls = "bg-white text-slate-500 border-slate-200 hover:border-slate-350 hover:bg-slate-50 font-bold";
                         }
@@ -576,7 +576,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
                         <span className="text-slate-600">Not Answered</span>
                       </div>
                       <div className="flex items-center gap-3">
-                        <div className="w-5 h-5 rounded-lg border border-[#d6f0a0] bg-[#f4fae8] shrink-0 shadow-sm" />
+                        <div className="w-5 h-5 rounded-lg border border-[#CED4B8] bg-[#EDF1E8] shrink-0 shadow-sm" />
                         <span className="text-slate-700">Answered</span>
                       </div>
                       <div className="flex items-center gap-3">
@@ -650,7 +650,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
       {!isFullscreen && !isFinished && (
         <div className="fixed inset-0 bg-[#0f172a] text-white z-[99999] flex flex-col items-center justify-center p-6 text-center select-none animate-fade-in">
           <div className="w-full max-w-md bg-[#1e293b]/50 border border-slate-700/60 rounded-[2.5rem] p-8 md:p-10 shadow-2xl backdrop-blur-md flex flex-col items-center gap-6 animate-slide-up">
-            <div className="w-16 h-16 rounded-2xl bg-[#c3f53c]/10 border border-[#c3f53c]/30 text-[#c3f53c] flex items-center justify-center shadow-lg animate-pulse">
+            <div className="w-16 h-16 rounded-2xl bg-[#CED4B8]/10 border border-[#224228]/30 text-[#CED4B8] flex items-center justify-center shadow-lg animate-pulse">
               <ShieldAlert className="w-8 h-8" />
             </div>
             
@@ -663,7 +663,7 @@ export const QuizScreen: React.FC<QuizScreenProps> = ({ onNavigate }) => {
 
             <button
               onClick={enterFullscreen}
-              className="w-full py-4 bg-[#c3f53c] hover:bg-[#addb2c] text-slate-950 font-black uppercase tracking-widest text-xs rounded-xl shadow-lg shadow-[#c3f53c]/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer font-sans"
+              className="w-full py-4 bg-[#CED4B8] hover:bg-[#2A72DE] text-slate-950 font-black uppercase tracking-widest text-xs rounded-xl shadow-lg shadow-[#224228]/20 hover:scale-[1.02] active:scale-[0.98] transition-all cursor-pointer font-sans"
             >
               Start Quiz in Fullscreen
             </button>

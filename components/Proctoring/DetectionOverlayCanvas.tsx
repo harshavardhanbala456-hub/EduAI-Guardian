@@ -176,7 +176,7 @@ function pickColor(det: DetectionBox, laptopCount: number, personCount: number):
       stroke: 'rgba(195,245,60,0.85)',
       fill: 'rgba(195,245,60,0.05)',
       badgeBg: 'rgba(17,18,23,0.84)',
-      badgeText: '#c3f53c',
+      badgeText: '#224228',
       displayLabel: 'person',
     };
   }
@@ -214,7 +214,7 @@ function pickColor(det: DetectionBox, laptopCount: number, personCount: number):
   }
 
   return {
-    stroke: '#c3f53c',
+    stroke: '#224228',
     fill: 'rgba(195,245,60,0.08)',
     badgeBg: 'rgba(17,18,23,0.85)',
     badgeText: '#f8fafc',
@@ -428,7 +428,7 @@ export const TelemetryBadgeStrip: React.FC<TelemetryBadgeStripProps> = ({ teleme
         </span>
       )}
       {typeof telemetry.latency_ms === 'number' && (
-        <span className="px-1.5 py-0.5 rounded border bg-black/40 border-white/10 text-[#c3f53c]">
+        <span className="px-1.5 py-0.5 rounded border bg-black/40 border-white/10 text-[#CED4B8]">
           {Math.round(telemetry.latency_ms)}ms
         </span>
       )}

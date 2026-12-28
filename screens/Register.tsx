@@ -1,9 +1,9 @@
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
+import { AlertCircle, CheckCircle2, Lock, Mail, User as UserIcon } from 'lucide-react';
 import { AuthLayout } from '../components/AuthLayout';
 import { Input } from '../components/ui/Input';
 import { Button } from '../components/ui/Button';
 import { ValidationStatus, PasswordStrength } from '../types';
-import { Check, ChevronDown } from 'lucide-react';
 import { authAPI } from '../services/apiService';
 
 interface RegisterScreenProps {
@@ -16,19 +16,18 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onNavigate }) =>
     email: '',
     password: '',
     confirmPassword: '',
-    learningGoal: ''
+    learningGoal: '',
   });
-  
+
   const [agreed, setAgreed] = useState(false);
   const [isSuccess, setIsSuccess] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState('');
 
-  // Validation States
   const [emailStatus, setEmailStatus] = useState(ValidationStatus.Idle);
   const [passwordStrength, setPasswordStrength] = useState(PasswordStrength.None);
 
   useEffect(() => {
-    // Real-time Email Validation
     if (formData.email.length > 0) {
       const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
       setEmailStatus(emailRegex.test(formData.email) ? ValidationStatus.Valid : ValidationStatus.Invalid);
@@ -36,35 +35,40 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onNavigate }) =>
       setEmailStatus(ValidationStatus.Idle);
     }
 
-    // Password Strength
     const pass = formData.password;
     if (pass.length === 0) setPasswordStrength(PasswordStrength.None);
     else if (pass.length < 6) setPasswordStrength(PasswordStrength.Weak);
     else if (pass.length < 10) setPasswordStrength(PasswordStrength.Medium);
     else setPasswordStrength(PasswordStrength.Strong);
-
   }, [formData.email, formData.password]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
+    setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
+    setError('');
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!agreed) return;
-    if (formData.password !== formData.confirmPassword) return;
+    setError('');
+    if (!agreed) {
+      setError('Accept the terms to create your account.');
+      return;
+    }
+    if (formData.password !== formData.confirmPassword) {
+      setError('Passwords do not match.');
+      return;
+    }
 
     setIsLoading(true);
-
     try {
-      const nameParts = formData.fullName.trim().split(' ');
+      const nameParts = formData.fullName.trim().split(/\s+/);
       const firstName = nameParts[0] || '';
       const lastName = nameParts.slice(1).join(' ') || '';
+      const username = formData.email.split('@')[0];
 
-      // Register via API
       await authAPI.register({
-        username: formData.email.split('@')[0],
-        email: formData.email,
+        username,
+        email: formData.email.trim(),
         password: formData.password,
         password_confirm: formData.confirmPassword,
         role: 'student',
@@ -72,164 +76,183 @@ export const RegisterScreen: React.FC<RegisterScreenProps> = ({ onNavigate }) =>
         last_name: lastName,
       });
 
-      // Auto-login after registration
-      await authAPI.login(formData.email.split('@')[0], formData.password);
-
-      setIsLoading(false);
+      await authAPI.login(username, formData.password);
       setIsSuccess(true);
-      setTimeout(() => {
-        onNavigate('/dashboard');
-      }, 2000);
+      window.setTimeout(() => onNavigate('/dashboard'), 1200);
     } catch (err: any) {
+      setError(err?.message || 'Registration failed. Check your details and try again.');
+    } finally {
       setIsLoading(false);
-      alert(err.message || 'Registration failed. Please try again.');
     }
   };
 
-  // Success Overlay (Confetti Simulation)
   if (isSuccess) {
     return (
-      <div className="fixed inset-0 bg-white flex flex-col items-center justify-center z-50">
-        {/* Simple CSS Confetti */}
-        <div className="absolute inset-0 overflow-hidden pointer-events-none">
-           {[...Array(20)].map((_, i) => (
-               <div 
-                key={i}
-                className="absolute animate-fade-in"
-                style={{
-                    left: `${Math.random() * 100}%`,
-                    top: `${Math.random() * 100}%`,
-                    width: '10px',
-                    height: '10px',
-                    backgroundColor: ['#4F46E5', '#10B981', '#F59E0B', '#EF4444'][Math.floor(Math.random() * 4)],
-                    transform: `rotate(${Math.random() * 360}deg)`,
-                    animation: `fadeIn 0.5s ease-out, slideUp 2s ease-out forwards`,
-                    animationDelay: `${Math.random() * 0.5}s`
-                }}
-               />
-           ))}
+      <AuthLayout>
+        <div className="py-8 text-center">
+          <div className="w-12 h-12 rounded-2xl bg-qg-mint-tint border border-qg-mint-soft text-qg-mint-ink flex items-center justify-center mx-auto mb-4">
+            <CheckCircle2 className="w-6 h-6" aria-hidden="true" />
+          </div>
+          <h1 className="font-display text-xl font-semibold text-qg-ink">Account created</h1>
+          <p className="text-sm text-qg-muted mt-1.5">Opening your workspace…</p>
         </div>
-
-        <div className="bg-success/10 p-6 rounded-full mb-6 animate-slide-up">
-            <Check className="w-12 h-12 text-success" />
-        </div>
-        <h2 className="text-2xl font-bold text-slate-900 mb-2 animate-slide-up">Account Created!</h2>
-        <div className="flex gap-2 items-center mt-4 animate-pulse">
-            <div className="w-2 h-2 bg-primary rounded-full"></div>
-            <div className="w-2 h-2 bg-primary rounded-full animation-delay-200"></div>
-            <div className="w-2 h-2 bg-primary rounded-full animation-delay-400"></div>
-        </div>
-        <p className="text-slate-500 mt-4 text-sm">Redirecting to dashboard...</p>
-      </div>
+      </AuthLayout>
     );
   }
 
   return (
     <AuthLayout
-      imageSrc="https://picsum.photos/seed/student_study/1440/900"
-      testimonialQuote="The structured learning paths helped me pivot my career into Data Science seamlessly."
-      testimonialAuthor="Michael Ross, Data Analyst"
+      headline="Start learning with structured AI courses and fair exams."
+      subline="Create a student account to generate courses, study notes, and track real progress."
     >
       <div className="mb-6">
-        <h1 className="text-2xl font-bold text-slate-800 mb-2">Create Account</h1>
-        <p className="text-slate-500 text-sm">Join thousands of learners today.</p>
+        <h1 className="font-display text-2xl font-semibold text-qg-ink tracking-tight">
+          Create account
+        </h1>
+        <p className="text-sm text-qg-muted mt-1">Fill in your details below to get started.</p>
       </div>
 
-      <form onSubmit={handleSubmit} className="space-y-5">
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 p-3 rounded-tile bg-qg-peach-tint border border-qg-peach-soft flex items-start gap-2"
+        >
+          <AlertCircle className="w-4 h-4 text-qg-peach-ink shrink-0 mt-0.5" aria-hidden="true" />
+          <p className="text-[13px] text-qg-peach-ink">{error}</p>
+        </div>
+      )}
+
+      <form onSubmit={handleSubmit} className="space-y-3.5">
         <Input
+          label="Full name"
           name="fullName"
-          placeholder="John Doe"
+          autoComplete="name"
+          placeholder="Your full name…"
           value={formData.fullName}
           onChange={handleChange}
           required
+          leftIcon={<UserIcon className="w-4 h-4" aria-hidden="true" />}
         />
 
         <Input
+          label="Email"
           name="email"
           type="email"
-          placeholder="name@company.com"
+          autoComplete="email"
+          spellCheck={false}
+          placeholder="name@example.com"
           value={formData.email}
           onChange={handleChange}
           status={emailStatus}
-          errorMessage="Invalid email address"
+          errorMessage={emailStatus === ValidationStatus.Invalid ? 'Enter a valid email address.' : undefined}
           required
+          leftIcon={<Mail className="w-4 h-4" aria-hidden="true" />}
         />
 
         <div>
           <Input
+            label="Password"
             name="password"
             type="password"
-            placeholder="Password"
+            autoComplete="new-password"
+            placeholder="Create a password…"
             value={formData.password}
             onChange={handleChange}
             required
+            leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
           />
-          {/* Password Strength Indicator */}
           {formData.password && (
-            <div className="flex gap-1 mt-2 h-1">
-              <div className={`flex-1 rounded-full transition-colors duration-300 ${passwordStrength !== PasswordStrength.None ? (passwordStrength === PasswordStrength.Weak ? 'bg-error' : passwordStrength === PasswordStrength.Medium ? 'bg-warning' : 'bg-success') : 'bg-slate-100'}`}></div>
-              <div className={`flex-1 rounded-full transition-colors duration-300 ${[PasswordStrength.Medium, PasswordStrength.Strong].includes(passwordStrength) ? (passwordStrength === PasswordStrength.Medium ? 'bg-warning' : 'bg-success') : 'bg-slate-100'}`}></div>
-              <div className={`flex-1 rounded-full transition-colors duration-300 ${passwordStrength === PasswordStrength.Strong ? 'bg-success' : 'bg-slate-100'}`}></div>
+            <div className="flex items-center gap-2 mt-2">
+              <div className="flex-1 flex gap-1 h-1">
+                {[0, 1, 2].map((idx) => {
+                  const active =
+                    (passwordStrength === PasswordStrength.Weak && idx === 0) ||
+                    (passwordStrength === PasswordStrength.Medium && idx <= 1) ||
+                    passwordStrength === PasswordStrength.Strong;
+                  const cls =
+                    passwordStrength === PasswordStrength.Weak
+                      ? 'bg-qg-peach'
+                      : passwordStrength === PasswordStrength.Medium
+                        ? 'bg-qg-amber'
+                        : 'bg-qg-mint';
+                  return (
+                    <span
+                      key={idx}
+                      className={`flex-1 rounded-full ${active ? cls : 'bg-qg-line'}`}
+                    />
+                  );
+                })}
+              </div>
+              <span className="text-[11px] text-qg-muted capitalize">{passwordStrength}</span>
             </div>
-          )}
-          {formData.password && (
-              <p className="text-[10px] text-slate-400 mt-1 text-right uppercase tracking-wider font-semibold">
-                  {passwordStrength}
-              </p>
           )}
         </div>
 
         <Input
+          label="Confirm password"
           name="confirmPassword"
           type="password"
-          placeholder="Confirm Password"
+          autoComplete="new-password"
+          placeholder="Repeat your password…"
           value={formData.confirmPassword}
           onChange={handleChange}
-          status={formData.confirmPassword.length > 0 && formData.confirmPassword !== formData.password ? ValidationStatus.Invalid : ValidationStatus.Idle}
-          errorMessage="Passwords do not match"
+          status={
+            formData.confirmPassword.length > 0 && formData.confirmPassword !== formData.password
+              ? ValidationStatus.Invalid
+              : ValidationStatus.Idle
+          }
+          errorMessage={
+            formData.confirmPassword.length > 0 && formData.confirmPassword !== formData.password
+              ? 'Passwords do not match.'
+              : undefined
+          }
           required
+          leftIcon={<Lock className="w-4 h-4" aria-hidden="true" />}
         />
 
-        <div className="relative">
+        <div>
+          <label htmlFor="learningGoal" className="block text-[13px] font-medium text-qg-ink mb-1.5">
+            Learning goal
+          </label>
           <select
+            id="learningGoal"
             name="learningGoal"
             value={formData.learningGoal}
             onChange={handleChange}
-            className="w-full h-12 bg-transparent border-b border-gray-200 text-slate-900 focus:outline-none focus:border-primary appearance-none py-3 pr-8 cursor-pointer"
             required
+            className="w-full h-11 px-3.5 rounded-[11px] bg-qg-surface border border-qg-line text-sm text-qg-ink focus:outline-none focus:ring-2 focus:ring-qg-lavender/20 focus:border-qg-lavender"
           >
-            <option value="" disabled>Select your learning goal</option>
-            <option value="career">Career Advancement</option>
-            <option value="skills">Skills Development</option>
-            <option value="academic">Academic Preparation</option>
-            <option value="hobby">Personal Interest</option>
+            <option value="" disabled>
+              Select a goal…
+            </option>
+            <option value="career">Career advancement</option>
+            <option value="skills">Skill development</option>
+            <option value="academic">Academic preparation</option>
+            <option value="hobby">Personal interest</option>
           </select>
-          <ChevronDown className="absolute right-0 top-1/2 -translate-y-1/2 text-slate-400 w-5 h-5 pointer-events-none" />
         </div>
 
-        <div className="flex items-start gap-3 mt-2">
-            <input 
-                type="checkbox" 
-                id="terms" 
-                checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-1 w-4 h-4 text-primary border-gray-300 rounded focus:ring-primary"
-            />
-            <label htmlFor="terms" className="text-sm text-slate-600">
-                I agree to the <a href="#" className="text-primary hover:underline">Terms of Service</a> and <a href="#" className="text-primary hover:underline">Privacy Policy</a>
-            </label>
-        </div>
+        <label className="flex items-start gap-2.5 pt-1 text-[13px] text-qg-secondary cursor-pointer">
+          <input
+            type="checkbox"
+            checked={agreed}
+            onChange={(e) => setAgreed(e.target.checked)}
+            className="mt-0.5 w-4 h-4 rounded border-qg-line-strong text-qg-lavender focus:ring-qg-lavender/30"
+          />
+          <span>I agree to the terms of service and privacy policy.</span>
+        </label>
 
-        <Button type="submit" isLoading={isLoading} disabled={!agreed}>
-          Create Account
+        <Button type="submit" variant="primary" size="lg" fullWidth isLoading={isLoading}>
+          Create account
         </Button>
       </form>
 
-      <p className="text-center mt-6 text-sm text-slate-600">
+      <p className="text-center mt-6 text-[13px] text-qg-muted">
         Already have an account?{' '}
-        <button 
+        <button
+          type="button"
           onClick={() => onNavigate('/login')}
-          className="text-primary font-semibold hover:underline"
+          className="font-semibold text-qg-lavender-ink hover:underline cursor-pointer"
         >
           Sign in
         </button>

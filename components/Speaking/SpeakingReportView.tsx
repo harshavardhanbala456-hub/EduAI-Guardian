@@ -85,7 +85,7 @@ export const SpeakingReportView: React.FC<SpeakingReportViewProps> = ({
   return (
     <div className="space-y-6 font-sans">
       {/* Hero Summary Card */}
-      <div className="bg-[#111217] text-white rounded-3xl p-6 md:p-8 border border-slate-800 grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-6 items-center">
+      <div className="bg-[#1C1B1A] text-white rounded-3xl p-6 md:p-8 border border-slate-800 grid grid-cols-1 lg:grid-cols-[200px_1fr] gap-6 items-center">
         {/* Overall Score Ring */}
         <div className="flex flex-col items-center">
           <div className="relative w-36 h-36">
@@ -96,7 +96,7 @@ export const SpeakingReportView: React.FC<SpeakingReportViewProps> = ({
                 cy="60"
                 r={radius}
                 fill="none"
-                stroke="#c3f53c"
+                stroke="#224228"
                 strokeWidth="10"
                 strokeLinecap="round"
                 strokeDasharray={circumference}
@@ -118,7 +118,7 @@ export const SpeakingReportView: React.FC<SpeakingReportViewProps> = ({
         <div className="space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
-              <p className="text-[10px] font-mono font-black uppercase tracking-[0.2em] text-[#c3f53c]">
+              <p className="text-[10px] font-mono font-black uppercase tracking-[0.2em] text-[#CED4B8]">
                 AI Speaking Assessment Report
               </p>
               <h2 className="text-2xl font-black font-display mt-0.5">{assessment.topic}</h2>
@@ -137,7 +137,7 @@ export const SpeakingReportView: React.FC<SpeakingReportViewProps> = ({
               {onPracticeAgain && (
                 <button
                   onClick={onPracticeAgain}
-                  className="px-4 py-2 rounded-xl bg-[#c3f53c] text-[#111217] text-xs font-black uppercase tracking-wider flex items-center gap-1.5"
+                  className="px-4 py-2 rounded-xl bg-[#CED4B8] text-[#111217] text-xs font-black uppercase tracking-wider flex items-center gap-1.5"
                 >
                   <Mic className="w-3.5 h-3.5" /> New Assessment
                 </button>
@@ -164,7 +164,7 @@ export const SpeakingReportView: React.FC<SpeakingReportViewProps> = ({
           {audioUrl && (
             <div className="bg-white/5 border border-white/10 rounded-xl p-3 flex flex-col sm:flex-row sm:items-center gap-3">
               <span className="text-[11px] font-bold text-slate-300 flex items-center gap-1.5 shrink-0">
-                <Volume2 className="w-4 h-4 text-[#c3f53c]" /> Protected Audio Recording
+                <Volume2 className="w-4 h-4 text-[#CED4B8]" /> Protected Audio Recording
               </span>
               <audio controls src={audioUrl} className="w-full h-8" />
             </div>
@@ -290,7 +290,7 @@ export const SpeakingReportView: React.FC<SpeakingReportViewProps> = ({
                   <span className="px-2 py-0.5 rounded bg-slate-100 font-mono font-black text-slate-700">{v.word}</span>
                   <ArrowRight className="w-3.5 h-3.5 text-slate-400" />
                   {(v.alternatives || []).map((alt: string, j: number) => (
-                    <span key={j} className="px-2 py-0.5 rounded bg-[#f4fae8] border border-[#c3f53c] text-slate-900 font-bold">
+                    <span key={j} className="px-2 py-0.5 rounded bg-[#EDF1E8] border border-[#224228] text-slate-900 font-bold">
                       {alt}
                     </span>
                   ))}
@@ -339,7 +339,7 @@ export const SpeakingReportView: React.FC<SpeakingReportViewProps> = ({
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
           {(ev.improvement_plan || []).map((step: any, i: number) => (
             <div key={i} className="rounded-xl border border-slate-200 p-3.5 bg-slate-50 space-y-1.5">
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-900 text-[#c3f53c] text-[10px] font-mono font-black uppercase">
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-900 text-[#CED4B8] text-[10px] font-mono font-black uppercase">
                 <Sparkles className="w-2.5 h-2.5" /> {step.day}
               </span>
               <p className="text-[11px] font-semibold text-slate-700 leading-relaxed">{step.task}</p>
@@ -365,7 +365,7 @@ export const SpeakingReportView: React.FC<SpeakingReportViewProps> = ({
 
 const StatPill: React.FC<{ icon: React.FC<any>; label: string; value: string }> = ({ icon: Icon, label, value }) => (
   <div className="rounded-xl bg-white/5 border border-white/10 px-3 py-2.5 flex items-center gap-2.5">
-    <Icon className="w-4 h-4 text-[#c3f53c] shrink-0" />
+    <Icon className="w-4 h-4 text-[#CED4B8] shrink-0" />
     <div className="min-w-0">
       <p className="text-[9px] font-mono uppercase text-slate-400">{label}</p>
       <p className="text-sm font-black text-white truncate">{value}</p>

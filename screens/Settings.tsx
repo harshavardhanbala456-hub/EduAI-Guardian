@@ -1,17 +1,19 @@
-
 import React, { useState } from 'react';
+import { Bell, Lock, LogOut, Mail, Shield, User as UserIcon } from 'lucide-react';
 import { DashboardLayout } from '../components/Layout/DashboardLayout';
+import {
+  Button,
+  InitialsAvatar,
+  Input,
+  ShellCard,
+  StatusBadge,
+  ThemeToggle,
+  Toggle,
+} from '../components/ui';
+import { ProctoringSecuritySettings } from '../components/Settings/ProctoringSecuritySettings';
 import { User } from '../types';
 import { useAuth } from '../services/authContext';
 import { roleLabel, toAppRole } from '../services/roles';
-import { Input } from '../components/ui/Input';
-import { Toggle } from '../components/ui/Toggle';
-import { Button } from '../components/ui/Button';
-import { ProctoringSecuritySettings } from '../components/Settings/ProctoringSecuritySettings';
-import { 
-  User as UserIcon, Bell, Shield, Smartphone, 
-  Moon, Globe, LogOut, Camera, Mail, Lock
-} from 'lucide-react';
 
 interface SettingsProps {
   onNavigate: (path: string) => void;
@@ -21,183 +23,190 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ onNavigate }) => {
   const { user: authUser, logout } = useAuth();
   const user: User = {
     id: String(authUser?.id || ''),
-    name: authUser ? `${authUser.first_name} ${authUser.last_name}`.trim() || authUser.username : 'User',
+    name: authUser
+      ? `${authUser.first_name || ''} ${authUser.last_name || ''}`.trim() || authUser.username
+      : 'User',
     email: authUser?.email || '',
-    role: toAppRole(authUser?.role)
+    role: toAppRole(authUser?.role),
   };
 
+  const [section, setSection] = useState<'profile' | 'notifications' | 'security'>('profile');
+  const [savedMsg, setSavedMsg] = useState('');
   const [notifications, setNotifications] = useState({
     emailExams: true,
     emailResults: true,
     pushReminders: true,
-    pushAnnouncements: false
+    pushAnnouncements: false,
   });
 
-  const [privacy, setPrivacy] = useState({
-    publicProfile: false,
-    showProgress: true
-  });
+  const handleSavePrefs = () => {
+    setSavedMsg('Preferences saved for this browser.');
+    window.setTimeout(() => setSavedMsg(''), 2500);
+  };
 
   return (
     <DashboardLayout currentUser={user} onNavigate={onNavigate} currentPath="/settings">
-      <div className="max-w-4xl mx-auto pb-12 animate-slide-up">
-        
-        <h1 className="text-3xl font-bold text-slate-900 mb-8">Account Settings</h1>
+      <div className="max-w-4xl mx-auto flex flex-col gap-5 pb-12">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h1 className="font-display text-[32px] font-medium text-qg-ink tracking-tight leading-tight">
+              Settings
+            </h1>
+            <p className="text-[13px] text-qg-muted mt-0.5">
+              Account details, appearance, notifications, and exam security.
+            </p>
+          </div>
+          {savedMsg && <StatusBadge tone="mint">{savedMsg}</StatusBadge>}
+        </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
-            
-            {/* Left Col: Navigation/Quick Profile */}
-            <div className="lg:col-span-1 space-y-6">
-                
-                {/* Profile Card */}
-                <div className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm flex flex-col items-center text-center">
-                    <div className="relative mb-4">
-                        <div className="w-24 h-24 rounded-full bg-slate-100 border-4 border-white shadow-md overflow-hidden">
-                            <img src={`https://ui-avatars.com/api/?name=${user.name}&background=random`} alt="Profile" className="w-full h-full object-cover" />
-                        </div>
-                        <button className="absolute bottom-0 right-0 p-2 bg-indigo-600 text-white rounded-full hover:bg-indigo-700 transition-colors shadow-sm border-2 border-white">
-                            <Camera className="w-4 h-4" />
-                        </button>
-                    </div>
-                    <h2 className="text-lg font-bold text-slate-900">{user.name}</h2>
-                    <p className="text-xs text-slate-500 font-medium uppercase tracking-wide mb-4">{roleLabel(authUser?.role)} Account</p>
-                    <div className="flex gap-2 w-full">
-                        <button className="flex-1 py-2 bg-slate-50 hover:bg-slate-100 text-slate-700 text-xs font-bold rounded-lg transition-colors border border-slate-200">
-                            Edit Profile
-                        </button>
-                    </div>
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-start">
+          {/* Left summary + nav */}
+          <div className="lg:col-span-4 flex flex-col gap-4">
+            <ShellCard>
+              <div className="flex flex-col items-center text-center gap-3 py-2">
+                <InitialsAvatar
+                  name={user.name}
+                  size="lg"
+                  tone={user.role === 'faculty' ? 'lavender' : 'sky'}
+                />
+                <div className="min-w-0">
+                  <p className="font-display text-base font-semibold text-qg-ink truncate">
+                    {user.name}
+                  </p>
+                  <p className="text-xs text-qg-muted truncate mt-0.5">{user.email}</p>
                 </div>
+                <StatusBadge tone={user.role === 'faculty' ? 'lavender' : 'sky'}>
+                  {roleLabel(authUser?.role)}
+                </StatusBadge>
+              </div>
+            </ShellCard>
 
-                {/* Menu */}
-                <nav className="bg-white rounded-xl border border-slate-200 shadow-sm overflow-hidden">
-                    <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-indigo-700 bg-indigo-50 border-l-4 border-indigo-600">
-                        <UserIcon className="w-4 h-4" /> Profile Information
-                    </button>
-                    <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 border-l-4 border-transparent transition-colors">
-                        <Bell className="w-4 h-4" /> Notifications
-                    </button>
-                    <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 border-l-4 border-transparent transition-colors">
-                        <Shield className="w-4 h-4" /> Security & Privacy
-                    </button>
-                    <button className="w-full flex items-center gap-3 px-4 py-3 text-sm font-medium text-slate-600 hover:bg-slate-50 border-l-4 border-transparent transition-colors">
-                        <Globe className="w-4 h-4" /> Language & Region
-                    </button>
-                </nav>
-            </div>
+            <nav className="bg-qg-surface rounded-card border border-qg-line p-2 flex flex-col gap-0.5">
+              {[
+                { id: 'profile', label: 'Profile & theme', icon: UserIcon },
+                { id: 'notifications', label: 'Notifications', icon: Bell },
+                { id: 'security', label: 'Proctoring & security', icon: Shield },
+              ].map((item) => {
+                const active = section === item.id;
+                const Icon = item.icon;
+                return (
+                  <button
+                    key={item.id}
+                    type="button"
+                    onClick={() => setSection(item.id as any)}
+                    className={`w-full flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-[13px] font-medium transition-colors cursor-pointer ${
+                      active
+                        ? 'bg-qg-lavender-tint text-qg-lavender-ink'
+                        : 'text-qg-secondary hover:bg-qg-mutedSurface hover:text-qg-ink'
+                    }`}
+                  >
+                    <Icon className="w-4 h-4 shrink-0" aria-hidden="true" />
+                    <span>{item.label}</span>
+                  </button>
+                );
+              })}
+              <div className="my-1 border-t border-qg-line" />
+              <button
+                type="button"
+                onClick={() => {
+                  logout();
+                  onNavigate('/login');
+                }}
+                className="w-full flex items-center gap-2.5 px-3 py-2 rounded-[10px] text-[13px] font-medium text-qg-peach-ink hover:bg-qg-peach-tint transition-colors cursor-pointer"
+              >
+                <LogOut className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>Log out</span>
+              </button>
+            </nav>
+          </div>
 
-            {/* Right Col: Forms */}
-            <div className="lg:col-span-2 space-y-8">
-                
-                {/* Personal Info */}
-                <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
-                    <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                        <UserIcon className="w-5 h-5 text-indigo-600" /> Personal Information
-                    </h3>
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="md:col-span-2">
-                            <Input label="Full Name" defaultValue={user.name} />
-                        </div>
-                        <div className="md:col-span-2">
-                            <Input label="Email Address" defaultValue={user.email} leftIcon={<Mail className="w-4 h-4" />} />
-                        </div>
-                        <div>
-                            <Input label={`${roleLabel(authUser?.role)} ID`} defaultValue={user.role === 'faculty' ? 'FAC-2023-8492' : 'ST-2023-8492'} disabled className="bg-slate-50 text-slate-500" />
-                        </div>
-                        <div>
-                            <Input label="Department" defaultValue="Computer Science" disabled className="bg-slate-50 text-slate-500" />
-                        </div>
+          {/* Right active panel */}
+          <div className="lg:col-span-8 flex flex-col gap-5">
+            {section === 'profile' && (
+              <>
+                <ShellCard title="Account profile" subtitle="Loaded directly from your signed-in account">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    <div className="sm:col-span-2">
+                      <Input label="Full name" value={user.name} readOnly />
                     </div>
-                    <div className="mt-6 flex justify-end">
-                        <Button className="w-auto px-6">Save Changes</Button>
+                    <div className="sm:col-span-2">
+                      <Input
+                        label="Email address"
+                        value={user.email}
+                        readOnly
+                        leftIcon={<Mail className="w-4 h-4" />}
+                      />
                     </div>
-                </section>
+                    <Input label="Account ID" value={user.id ? `#${user.id}` : '—'} readOnly />
+                    <Input label="Username" value={authUser?.username || '—'} readOnly />
+                  </div>
+                </ShellCard>
 
-                {/* Notifications */}
-                <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
-                    <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                        <Bell className="w-5 h-5 text-amber-500" /> Notifications
-                    </h3>
-                    <div className="space-y-6">
-                        <div className="border-b border-slate-100 pb-4">
-                            <h4 className="text-sm font-bold text-slate-800 mb-4">Email Notifications</h4>
-                            <div className="space-y-4">
-                                <Toggle 
-                                    label="Upcoming Exams" 
-                                    description="Get notified 24h before an exam starts" 
-                                    checked={notifications.emailExams} 
-                                    onChange={(v) => setNotifications({...notifications, emailExams: v})} 
-                                />
-                                <Toggle 
-                                    label="Exam Results" 
-                                    description="Receive detailed reports when grades are published" 
-                                    checked={notifications.emailResults} 
-                                    onChange={(v) => setNotifications({...notifications, emailResults: v})} 
-                                />
-                            </div>
-                        </div>
-                        <div>
-                            <h4 className="text-sm font-bold text-slate-800 mb-4">Push Notifications</h4>
-                            <div className="space-y-4">
-                                <Toggle 
-                                    label="Study Reminders" 
-                                    checked={notifications.pushReminders} 
-                                    onChange={(v) => setNotifications({...notifications, pushReminders: v})} 
-                                />
-                                <Toggle 
-                                    label="Course Announcements" 
-                                    checked={notifications.pushAnnouncements} 
-                                    onChange={(v) => setNotifications({...notifications, pushAnnouncements: v})} 
-                                />
-                            </div>
-                        </div>
+                <ShellCard title="Appearance" subtitle="Choose between Light Pastel and Soft Slate Dim">
+                  <div className="flex items-center justify-between gap-4">
+                    <div>
+                      <p className="text-[13.5px] font-medium text-qg-ink">Workspace theme</p>
+                      <p className="text-xs text-qg-muted mt-0.5">
+                        Saved automatically on this device.
+                      </p>
                     </div>
-                </section>
+                    <ThemeToggle />
+                  </div>
+                </ShellCard>
+              </>
+            )}
 
-                {/* Security */}
-                <section className="bg-white rounded-2xl border border-slate-200 shadow-sm p-6 md:p-8">
-                    <h3 className="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
-                        <Lock className="w-5 h-5 text-emerald-600" /> Security
-                    </h3>
-                    <div className="space-y-4">
-                        <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
-                            <div>
-                                <p className="text-sm font-bold text-slate-800">Password</p>
-                                <p className="text-xs text-slate-500">Last changed 3 months ago</p>
-                            </div>
-                            <button className="text-xs font-bold text-indigo-600 hover:underline">Update</button>
-                        </div>
-                        <div className="flex items-center justify-between p-4 bg-slate-50 rounded-xl border border-slate-200">
-                            <div>
-                                <p className="text-sm font-bold text-slate-800">Two-Factor Authentication</p>
-                                <p className="text-xs text-slate-500">Add an extra layer of security</p>
-                            </div>
-                            <Toggle checked={true} onChange={() => {}} />
-                        </div>
-                    </div>
-                </section>
+            {section === 'notifications' && (
+              <ShellCard
+                title="Notifications"
+                subtitle="Control exam and course alerts"
+                footer={
+                  <div className="ml-auto">
+                    <Button variant="primary" size="sm" onClick={handleSavePrefs}>
+                      Save preferences
+                    </Button>
+                  </div>
+                }
+              >
+                <div className="space-y-4">
+                  <Toggle
+                    label="Upcoming exams"
+                    description="Reminder before an exam window opens"
+                    checked={notifications.emailExams}
+                    onChange={(v) => setNotifications({ ...notifications, emailExams: v })}
+                  />
+                  <Toggle
+                    label="Exam results"
+                    description="Notify when graded results are ready"
+                    checked={notifications.emailResults}
+                    onChange={(v) => setNotifications({ ...notifications, emailResults: v })}
+                  />
+                  <Toggle
+                    label="Study reminders"
+                    checked={notifications.pushReminders}
+                    onChange={(v) => setNotifications({ ...notifications, pushReminders: v })}
+                  />
+                  <Toggle
+                    label="Course announcements"
+                    checked={notifications.pushAnnouncements}
+                    onChange={(v) => setNotifications({ ...notifications, pushAnnouncements: v })}
+                  />
+                </div>
+              </ShellCard>
+            )}
 
-                {/* Exam Proctoring Devices & Biometric Privacy */}
+            {section === 'security' && (
+              <div className="space-y-5">
+                <ShellCard title="Security & password" subtitle="Manage sign-in security">
+                  <div className="flex items-center gap-3 text-[13px] text-qg-secondary">
+                    <Lock className="w-4 h-4 text-qg-faint shrink-0" aria-hidden="true" />
+                    <span>Contact your administrator to rotate passwords or update role access.</span>
+                  </div>
+                </ShellCard>
                 <ProctoringSecuritySettings />
-
-                {/* Danger Zone */}
-                <section className="bg-red-50 rounded-2xl border border-red-100 p-6 md:p-8">
-                    <h3 className="text-lg font-bold text-red-700 mb-2">Danger Zone</h3>
-                    <p className="text-sm text-red-600/80 mb-6">Irreversible actions regarding your account.</p>
-                    
-                    <div className="flex gap-4">
-                        <button 
-                            onClick={() => {
-                                logout();
-                                onNavigate('/login');
-                            }}
-                            className="px-4 py-2 bg-white border border-red-200 text-red-600 text-sm font-bold rounded-lg hover:bg-red-50 transition-colors flex items-center gap-2"
-                        >
-                            <LogOut className="w-4 h-4" /> Sign Out
-                        </button>
-                    </div>
-                </section>
-
-            </div>
+              </div>
+            )}
+          </div>
         </div>
       </div>
     </DashboardLayout>

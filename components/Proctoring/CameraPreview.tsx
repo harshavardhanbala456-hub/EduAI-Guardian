@@ -166,7 +166,7 @@ export const CameraPreview = forwardRef<CameraHandle, CameraPreviewProps>(({
             </>
           ) : (
             <>
-              <RefreshCw className="w-5 h-5 text-[#c3f53c] animate-spin" />
+              <RefreshCw className="w-5 h-5 text-[#CED4B8] animate-spin" />
               <span className="text-[10px] font-bold text-slate-400">Requesting camera permission...</span>
             </>
           )}
@@ -177,8 +177,8 @@ export const CameraPreview = forwardRef<CameraHandle, CameraPreviewProps>(({
     return (
       <div className="w-full max-w-[480px] aspect-[4/3] bg-slate-950 rounded-2xl flex flex-col items-center justify-center p-6 text-center border-2 border-slate-800 relative overflow-hidden">
         <div className="relative z-10 flex flex-col items-center">
-          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${error ? 'bg-red-500/15' : 'bg-[#c3f53c]/15'}`}>
-            {error ? <AlertTriangle className="w-7 h-7 text-red-400" /> : <Camera className="w-7 h-7 text-[#c3f53c]" />}
+          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center mb-4 ${error ? 'bg-red-500/15' : 'bg-[#CED4B8]/15'}`}>
+            {error ? <AlertTriangle className="w-7 h-7 text-red-400" /> : <Camera className="w-7 h-7 text-[#CED4B8]" />}
           </div>
           <h3 className="text-base font-bold text-white mb-1.5 font-display">
             {error ? 'Camera Permission Required' : 'Laptop Webcam Access'}
@@ -215,7 +215,7 @@ export const CameraPreview = forwardRef<CameraHandle, CameraPreviewProps>(({
             <button
               type="button"
               onClick={startCamera}
-              className="px-3 py-1.5 rounded-lg bg-[#c3f53c] text-slate-950 text-[10px] font-black uppercase tracking-wider"
+              className="px-3 py-1.5 rounded-lg bg-[#CED4B8] text-slate-950 text-[10px] font-black uppercase tracking-wider"
             >
               Reconnect
             </button>

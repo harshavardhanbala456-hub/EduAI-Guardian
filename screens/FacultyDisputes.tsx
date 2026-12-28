@@ -42,65 +42,10 @@ interface Message {
   timestamp: string;
 }
 
-// --- Mock Data ---
-const APPEALS_DATA: Appeal[] = [
-  {
-    id: '1',
-    studentName: 'Alex Johnson',
-    studentAvatar: 'https://ui-avatars.com/api/?name=Alex+Johnson&background=random',
-    examTitle: 'Advanced Java Final',
-    questionId: 'Q5',
-    questionPreview: 'What is encapsulation in Java?',
-    questionFull: 'Which of the following best describes the principle of Encapsulation in Java?',
-    studentAnswer: 'Option C: Binding data and methods together',
-    correctAnswer: 'Option A: Hiding implementation details',
-    appealReason: 'The option C is also a valid definition according to the course textbook, page 42.',
-    status: 'Pending',
-    priority: 'High',
-    submittedAt: '2 hours ago',
-    score: 0,
-    maxScore: 5
-  },
-  {
-    id: '2',
-    studentName: 'Maria Garcia',
-    studentAvatar: 'https://ui-avatars.com/api/?name=Maria+Garcia&background=random',
-    examTitle: 'CS302: Algorithms',
-    questionId: 'Q12',
-    questionPreview: 'Calculate the time complexity of...',
-    questionFull: 'Calculate the time complexity of the provided recursive Fibonacci function.',
-    studentAnswer: 'O(n)',
-    correctAnswer: 'O(2^n)',
-    appealReason: 'I implemented the memoized version in the coding block, which is O(n), but the auto-grader marked it based on the naive approach.',
-    status: 'In Review',
-    priority: 'Medium',
-    submittedAt: 'Yesterday',
-    score: 2,
-    maxScore: 10
-  },
-  {
-    id: '3',
-    studentName: 'James Wilson',
-    studentAvatar: 'https://ui-avatars.com/api/?name=James+Wilson&background=random',
-    examTitle: 'Web Development Basics',
-    questionId: 'Q3',
-    questionPreview: 'CSS Grid vs Flexbox usage...',
-    questionFull: 'When is it more appropriate to use CSS Grid over Flexbox?',
-    studentAnswer: 'For 1D layouts',
-    correctAnswer: 'For 2D layouts',
-    appealReason: 'I misread the question as Flexbox over Grid. Can I get partial credit?',
-    status: 'Denied',
-    priority: 'Low',
-    submittedAt: 'Oct 20, 2024',
-    score: 0,
-    maxScore: 2
-  }
-];
+// Zero mock disputes — real recheck/review requests live in AI Exam Proctoring.
+const APPEALS_DATA: Appeal[] = [];
 
-const MOCK_MESSAGES: Message[] = [
-  { id: 'm1', sender: 'student', name: 'Maria Garcia', text: 'I really believe my code was optimized correctly.', timestamp: 'Yesterday 2:30 PM' },
-  { id: 'm2', sender: 'faculty', name: 'Prof. Smith', text: 'I will take a look at your code submission shortly.', timestamp: 'Yesterday 4:00 PM' }
-];
+const MOCK_MESSAGES: Message[] = [];
 
 export const FacultyDisputesScreen: React.FC<FacultyDisputesProps> = ({ onNavigate }) => {
   const { user: authUser } = useAuth();

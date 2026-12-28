@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { DashboardLayout } from '../components/Layout/DashboardLayout';
 import { SpeakingReportView } from '../components/Speaking/SpeakingReportView';
+import { Pagination } from '../components/ui';
 import { useAuth } from '../services/authContext';
 import { speakingAPI } from '../services/apiService';
 import { toAppRole } from '../services/roles';
@@ -86,15 +87,14 @@ export const StudentCommunicationAnalyticsScreen: React.FC<StudentCommunicationA
   return (
     <DashboardLayout currentUser={facultyUser} onNavigate={onNavigate} currentPath="/communication-analytics">
       <div className="max-w-[1600px] mx-auto pb-20 space-y-6 animate-slide-up">
-        {/* Hero Header */}
-        <div className="bg-[#111217] text-white rounded-3xl p-6 md:p-8 border border-slate-800 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        {/* Editorial Header */}
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-qg-line pb-5">
           <div>
-            <p className="text-[10px] font-mono font-black uppercase tracking-[0.22em] text-[#c3f53c] flex items-center gap-2 mb-1">
-              <Mic className="w-3.5 h-3.5" /> Faculty Speaking Insights
-            </p>
-            <h1 className="text-3xl font-black font-display tracking-tight">Student Communication Analytics</h1>
-            <p className="text-xs text-slate-400 mt-1 max-w-2xl">
-              Review authorized students’ AI speaking assessments, transcripts, grammar corrections, category trends, and identify learners needing targeted communication coaching.
+            <h1 className="font-display text-[32px] font-medium text-qg-ink tracking-tight leading-tight">
+              Speaking Analytics
+            </h1>
+            <p className="text-[13px] text-qg-muted mt-1 max-w-2xl">
+              Review students’ speaking assessments, transcripts, grammar feedback, and progress trends.
             </p>
           </div>
         </div>
@@ -253,8 +253,9 @@ export const StudentCommunicationAnalyticsScreen: React.FC<StudentCommunicationA
                       </td>
                       <td className="p-3.5 text-right">
                         <button
+                          type="button"
                           onClick={() => openReport(row.id)}
-                          className="px-3 py-1.5 rounded-lg bg-slate-900 text-[#c3f53c] text-[10px] font-black uppercase inline-flex items-center gap-1"
+                          className="px-3 py-1.5 rounded-full bg-qg-forest text-white text-xs font-medium inline-flex items-center gap-1 hover:bg-qg-forest/90 cursor-pointer"
                         >
                           <Eye className="w-3 h-3" /> Report
                         </button>
@@ -266,26 +267,15 @@ export const StudentCommunicationAnalyticsScreen: React.FC<StudentCommunicationA
             </div>
           )}
 
-          {/* Pagination */}
-          <div className="p-3 border-t border-slate-100 flex items-center justify-between text-xs text-slate-500">
-            <span className="font-mono text-[11px]">Total: {assessmentsPage.count} assessments</span>
-            <div className="flex items-center gap-2">
-              <button
-                disabled={page <= 1}
-                onClick={() => setPage((p) => Math.max(1, p - 1))}
-                className="p-1.5 rounded-lg border border-slate-200 disabled:opacity-35"
-              >
-                <ChevronLeft className="w-4 h-4" />
-              </button>
-              <span className="font-mono text-[11px] font-bold">Page {page} / {totalPages}</span>
-              <button
-                disabled={page >= totalPages}
-                onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-                className="p-1.5 rounded-lg border border-slate-200 disabled:opacity-35"
-              >
-                <ChevronRight className="w-4 h-4" />
-              </button>
-            </div>
+          {/* Shared Indexed Pagination */}
+          <div className="px-4 pb-4">
+            <Pagination
+              currentPage={page}
+              totalItems={assessmentsPage.count || 0}
+              pageSize={assessmentsPage.page_size || 10}
+              onPageChange={setPage}
+              itemLabel="assessments"
+            />
           </div>
         </div>
       </div>

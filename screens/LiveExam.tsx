@@ -1222,9 +1222,9 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
   return (
     <div className="fixed inset-0 w-screen h-screen flex flex-col bg-[#f8fafc] text-slate-800 font-sans overflow-hidden z-[9999]">
       {/* Top Examination Bar */}
-      <header className="h-14 bg-[#111217] text-white border-b border-slate-800 flex items-center justify-between px-5 shrink-0">
+      <header className="h-14 bg-[#1C1B1A] text-white border-b border-slate-800 flex items-center justify-between px-5 shrink-0">
         <div className="flex items-center gap-3 min-w-0">
-          <div className="w-7 h-7 rounded-full bg-[#c3f53c] text-[#111217] font-black text-xs flex items-center justify-center shrink-0 font-display">
+          <div className="w-7 h-7 rounded-full bg-[#CED4B8] text-[#111217] font-black text-xs flex items-center justify-center shrink-0 font-display">
             QG
           </div>
           <span className="text-sm font-black font-display truncate">{examDetails?.title || 'Secure Examination'}</span>
@@ -1244,7 +1244,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
             timeLeft < 300 ? 'bg-red-500/20 text-red-300 border border-red-500/40' :
             'bg-white/10 text-white'
           }`}>
-            {isPaused ? <PauseCircle className="w-4 h-4" /> : <Clock className="w-4 h-4 text-[#c3f53c]" />}
+            {isPaused ? <PauseCircle className="w-4 h-4" /> : <Clock className="w-4 h-4 text-[#CED4B8]" />}
             {formatTimer(timeLeft)}
             {isPaused && <span className="text-[9px] uppercase ml-1">Paused</span>}
           </div>
@@ -1252,7 +1252,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
           <button
             onClick={() => handleFinishExam(false)}
             disabled={isSubmitting}
-            className="px-4 py-1.5 rounded-xl bg-[#c3f53c] hover:bg-[#d2f963] text-[#111217] text-xs font-black uppercase tracking-wider disabled:opacity-50"
+            className="px-4 py-1.5 rounded-xl bg-[#CED4B8] hover:bg-[#BDC6A4] text-[#111217] text-xs font-black uppercase tracking-wider disabled:opacity-50"
           >
             {isSubmitting ? 'Submitting...' : 'Submit Examination'}
           </button>
@@ -1385,14 +1385,14 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
                         onClick={() => setAnswers((prev) => ({ ...prev, [currentQ.id]: optionId }))}
                         className={`w-full p-4 rounded-xl border text-left flex items-center gap-3 transition-all ${
                           selected
-                            ? 'bg-[#f4fae8] border-[#c3f53c] text-slate-900 font-black'
+                            ? 'bg-[#EDF1E8] border-[#224228] text-slate-900 font-black'
                             : 'bg-white border-slate-200 hover:bg-slate-50 text-slate-700'
                         }`}
                       >
                         <div className={`w-5 h-5 rounded-full border flex items-center justify-center shrink-0 ${
                           selected ? 'bg-slate-900 border-slate-900' : 'border-slate-300'
                         }`}>
-                          {selected && <div className="w-2 h-2 rounded-full bg-[#c3f53c]" />}
+                          {selected && <div className="w-2 h-2 rounded-full bg-[#CED4B8]" />}
                         </div>
                         <span className="font-mono text-xs font-black text-slate-400 w-5">{String.fromCharCode(65 + idx)}.</span>
                         <span className="text-sm font-bold">{opt.option_text}</span>
@@ -1418,7 +1418,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
                       <button
                         onClick={() => handleRunCode(currentQ.id)}
                         disabled={isExecuting || isPaused}
-                        className="px-3 py-1 rounded-lg bg-[#c3f53c] text-slate-950 text-[11px] font-black uppercase flex items-center gap-1.5"
+                        className="px-3 py-1 rounded-lg bg-[#CED4B8] text-slate-950 text-[11px] font-black uppercase flex items-center gap-1.5"
                       >
                         {isExecuting ? <Loader2 className="w-3 h-3 animate-spin" /> : <Play className="w-3 h-3 fill-current" />}
                         Run & Test
@@ -1483,7 +1483,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
                       : reviews[q.id]
                         ? 'bg-amber-50 text-amber-800 border-amber-300'
                         : answers[q.id]
-                          ? 'bg-[#f4fae8] text-slate-900 border-[#c3f53c]'
+                          ? 'bg-[#EDF1E8] text-slate-900 border-[#224228]'
                           : 'bg-white text-slate-500 border-slate-200'
                   }`}
                 >
@@ -1506,9 +1506,9 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
         </main>
 
         {/* PERSISTENT DUAL-CAMERA SECURITY MONITORING PANEL */}
-        <aside className="w-full lg:w-[330px] bg-[#111217] text-white border-t lg:border-t-0 lg:border-l border-slate-800 p-4 flex flex-col gap-3 overflow-y-auto shrink-0 custom-scrollbar">
+        <aside className="w-full lg:w-[330px] bg-[#1C1B1A] text-white border-t lg:border-t-0 lg:border-l border-slate-800 p-4 flex flex-col gap-3 overflow-y-auto shrink-0 custom-scrollbar">
           <div className="flex items-center justify-between">
-            <h3 className="text-[11px] font-black uppercase tracking-[0.18em] text-[#c3f53c] font-mono flex items-center gap-1.5">
+            <h3 className="text-[11px] font-black uppercase tracking-[0.18em] text-[#CED4B8] font-mono flex items-center gap-1.5">
               <ShieldCheck className="w-3.5 h-3.5" /> Security Monitoring
             </h3>
             <div className="flex items-center gap-1.5">
@@ -1516,7 +1516,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
                 type="button"
                 onClick={() => setShowOverlays((v) => !v)}
                 className={`text-[9px] font-mono px-1.5 py-0.5 rounded border ${
-                  showOverlays ? 'bg-[#c3f53c]/15 text-[#c3f53c] border-[#c3f53c]/40' : 'bg-white/5 text-slate-400 border-white/10'
+                  showOverlays ? 'bg-[#CED4B8]/15 text-[#CED4B8] border-[#224228]/40' : 'bg-white/5 text-slate-400 border-white/10'
                 }`}
               >
                 {showOverlays ? 'BOX' : 'OFF'}
@@ -1533,7 +1533,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
           <div className="bg-[#1c1e26] rounded-xl p-2.5 border border-white/10 space-y-1.5">
             <div className="flex items-center justify-between text-[10px] font-bold">
               <span className="flex items-center gap-1.5 text-slate-200">
-                <Camera className="w-3.5 h-3.5 text-[#c3f53c]" /> Cam 1 • Laptop Webcam
+                <Camera className="w-3.5 h-3.5 text-[#CED4B8]" /> Cam 1 • Laptop Webcam
               </span>
               <span className={`font-mono ${laptopCamReady ? 'text-emerald-400' : 'text-red-400'}`}>
                 {laptopCamReady ? 'LIVE' : 'OFF'}
@@ -1588,7 +1588,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
           <div className="bg-[#1c1e26] rounded-xl p-2.5 border border-white/10 space-y-1.5">
             <div className="flex items-center justify-between text-[10px] font-bold">
               <span className="flex items-center gap-1.5 text-slate-200">
-                <Smartphone className="w-3.5 h-3.5 text-[#c3f53c]" /> Cam 2 • Mobile Camera
+                <Smartphone className="w-3.5 h-3.5 text-[#CED4B8]" /> Cam 2 • Mobile Camera
               </span>
               <span className={`font-mono ${mobileConnected || Boolean(mobileRelayFrame) ? 'text-emerald-400' : 'text-amber-400'}`}>
                 {webrtcVideoLive ? 'WEBRTC LIVE' : mobileRelayFrame ? 'RELAY LIVE' : mobileConnected ? 'SYNCING' : 'WAITING'}
@@ -1660,7 +1660,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
           {/* Live Dual-Cam Detection Board */}
           {(mobileTelemetry || laptopTelemetry) && (
             <div className="bg-black/35 rounded-xl p-2.5 border border-white/10 space-y-1.5 text-[10px] font-mono">
-              <p className="text-[9px] uppercase tracking-wider text-[#c3f53c] font-bold">Live Electronics & Pose Board</p>
+              <p className="text-[9px] uppercase tracking-wider text-[#CED4B8] font-bold">Live Electronics & Pose Board</p>
               <div className="grid grid-cols-2 gap-1.5 text-slate-300">
                 <span>Mob Laptops: <strong className={Number(mobileTelemetry?.laptop_count ?? 0) === 1 ? 'text-emerald-400' : 'text-amber-300'}>{mobileTelemetry?.laptop_count ?? '—'}/1</strong></span>
                 <span>Mob Phones: <strong className={Number(mobileTelemetry?.phone_count ?? 0) > 0 ? 'text-red-400' : 'text-emerald-400'}>{mobileTelemetry?.phone_count ?? 0}</strong></span>
@@ -1802,7 +1802,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
                 </div>
                 <div className="rounded-xl bg-black/40 border border-white/10 p-3">
                   <p className="text-[9px] font-mono uppercase text-slate-400">Timer Frozen</p>
-                  <p className="text-xs font-mono font-black text-[#c3f53c] mt-1">{formatTimer(timeLeft)}</p>
+                  <p className="text-xs font-mono font-black text-[#CED4B8] mt-1">{formatTimer(timeLeft)}</p>
                 </div>
                 <div className="rounded-xl bg-black/40 border border-white/10 p-3">
                   <p className="text-[9px] font-mono uppercase text-slate-400">Answers Saved</p>
@@ -1944,7 +1944,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
                       value={recheckReasonInput}
                       onChange={(e) => setRecheckReasonInput(e.target.value)}
                       placeholder="Optional note for admin (e.g. 'That was a dark notebook stand / reflection, not a phone')"
-                      className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#c3f53c]"
+                      className="w-full px-3.5 py-2.5 rounded-xl bg-black/50 border border-white/15 text-xs text-white placeholder:text-slate-500 focus:outline-none focus:border-[#224228]"
                     />
                     {recheckFeedback && (
                       <p className="text-[11px] font-semibold text-amber-200">{recheckFeedback}</p>
@@ -1996,7 +1996,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
                     type="button"
                     onClick={() => handleFinishExam(true)}
                     disabled={isSubmitting}
-                    className="px-5 py-2.5 rounded-xl bg-[#c3f53c] hover:bg-[#d2f963] text-[#111217] font-black text-xs uppercase tracking-wider shrink-0 flex items-center justify-center gap-2 disabled:opacity-60"
+                    className="px-5 py-2.5 rounded-xl bg-[#CED4B8] hover:bg-[#BDC6A4] text-[#111217] font-black text-xs uppercase tracking-wider shrink-0 flex items-center justify-center gap-2 disabled:opacity-60"
                   >
                     {isSubmitting && <Loader2 className="w-3.5 h-3.5 animate-spin" />}
                     {isSubmitting ? 'Generating Results...' : 'Submit & View Results'}
@@ -2021,7 +2021,7 @@ export const LiveExamScreen: React.FC<LiveExamScreenProps> = ({ onNavigate }) =>
               disabled={reverifying}
               className="w-full py-3 rounded-xl bg-slate-900 text-white font-black text-xs uppercase tracking-wider flex items-center justify-center gap-2"
             >
-              {reverifying ? <Loader2 className="w-4 h-4 animate-spin text-[#c3f53c]" /> : <Camera className="w-4 h-4 text-[#c3f53c]" />}
+              {reverifying ? <Loader2 className="w-4 h-4 animate-spin text-[#CED4B8]" /> : <Camera className="w-4 h-4 text-[#CED4B8]" />}
               Capture & Re-Verify Now
             </button>
           </div>

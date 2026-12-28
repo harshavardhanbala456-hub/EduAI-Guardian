@@ -162,19 +162,13 @@ export const SmartNotesScreen: React.FC<SmartNotesScreenProps> = ({ onNavigate }
     <DashboardLayout currentUser={user} onNavigate={onNavigate} currentPath="/smart-notes">
       <div className="pb-16 animate-slide-up space-y-6">
         {/* Page Header */}
-        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-slate-200 pb-5">
+        <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-4 border-b border-qg-line pb-5">
           <div>
-            <p className="text-[10px] font-mono font-black uppercase tracking-[0.2em] text-slate-400">
-              AI Study Companion
-            </p>
-            <h1 className="text-3xl font-black font-display text-slate-900 tracking-tight flex items-center gap-2.5">
-              AI Smart Notes Generator
-              <span className="px-2.5 py-0.5 rounded-full bg-primary text-charcoal text-[11px] font-mono font-black border border-slate-900">
-                REAL OCR + AI
-              </span>
+            <h1 className="font-display text-[32px] font-medium text-qg-ink tracking-tight leading-tight">
+              AI Smart Notes
             </h1>
-            <p className="text-xs text-slate-500 mt-1 max-w-2xl">
-              Upload PDFs, scanned notes, DOCX, PPTX, TXT, handwritten images, or paste chapters to extract text and generate exam-ready short notes, important topics, questions, and quick revision sheets.
+            <p className="text-sm text-qg-muted mt-1 max-w-2xl">
+              Upload documents, scanned notes, or paste text to extract content and generate study notes, questions, and quick revision sheets.
             </p>
           </div>
 
@@ -182,35 +176,35 @@ export const SmartNotesScreen: React.FC<SmartNotesScreenProps> = ({ onNavigate }
             <button
               type="button"
               onClick={() => setView('studio')}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border-2 transition-all ${
+              className={`px-3.5 py-2 rounded-[10px] text-[13px] font-medium flex items-center gap-1.5 border transition-colors cursor-pointer ${
                 view === 'studio'
-                  ? 'bg-charcoal text-primary border-slate-900'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                  ? 'bg-qg-ink text-qg-surface border-qg-ink'
+                  : 'bg-qg-surface text-qg-secondary border-qg-line hover:bg-qg-mutedSurface hover:text-qg-ink'
               }`}
             >
-              <Sparkles className="w-3.5 h-3.5" />
-              Notes Studio
+              <Sparkles className="w-3.5 h-3.5" aria-hidden="true" />
+              Studio
             </button>
             <button
               type="button"
               onClick={() => { setView('history'); loadHistory(); }}
-              className={`px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 border-2 transition-all ${
+              className={`px-3.5 py-2 rounded-[10px] text-[13px] font-medium flex items-center gap-1.5 border transition-colors cursor-pointer ${
                 view === 'history'
-                  ? 'bg-charcoal text-primary border-slate-900'
-                  : 'bg-white text-slate-700 border-slate-200 hover:border-slate-400'
+                  ? 'bg-qg-ink text-qg-surface border-qg-ink'
+                  : 'bg-qg-surface text-qg-secondary border-qg-line hover:bg-qg-mutedSurface hover:text-qg-ink'
               }`}
             >
-              <History className="w-3.5 h-3.5" />
-              Saved Library ({historyNotes.length})
+              <History className="w-3.5 h-3.5" aria-hidden="true" />
+              Library ({historyNotes.length})
             </button>
             {(currentDoc || activeNote) && (
               <button
                 type="button"
                 onClick={handleStartNew}
-                className="px-4 py-2.5 rounded-xl text-xs font-bold flex items-center gap-1.5 bg-primary text-charcoal border-2 border-slate-900 hover:bg-primary-dark"
+                className="px-3.5 py-2 rounded-[10px] text-[13px] font-medium flex items-center gap-1.5 bg-qg-lavender text-white border border-transparent hover:bg-qg-lavender/90 transition-colors cursor-pointer"
               >
-                <Plus className="w-3.5 h-3.5" />
-                New Material
+                <Plus className="w-3.5 h-3.5" aria-hidden="true" />
+                New material
               </button>
             )}
           </div>
@@ -218,35 +212,35 @@ export const SmartNotesScreen: React.FC<SmartNotesScreenProps> = ({ onNavigate }
 
         {/* Live Engine Status Strip */}
         {status && (
-          <div className="flex flex-wrap items-center gap-2.5 text-[11px] font-bold">
+          <div className="flex flex-wrap items-center gap-2 text-xs font-medium">
             <span
-              className={`px-3 py-1.5 rounded-xl border flex items-center gap-1.5 ${
+              className={`px-3 py-1 rounded-full border flex items-center gap-1.5 ${
                 aiConfigured
-                  ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
-                  : 'bg-amber-50 text-amber-800 border-amber-200'
+                  ? 'bg-qg-mint-tint text-qg-mint-ink border-qg-mint-soft'
+                  : 'bg-qg-amber-tint text-qg-amber-ink border-qg-amber-soft'
               }`}
             >
               {aiConfigured ? <CheckCircle2 className="w-3.5 h-3.5" /> : <AlertTriangle className="w-3.5 h-3.5" />}
               <Brain className="w-3.5 h-3.5" />
               {aiConfigured
-                ? `AI Active: ${status.ai.provider} (${status.ai.model})`
-                : 'AI Summarization: GEMINI_API_KEY not configured'}
+                ? `${status.ai.provider} · ${status.ai.model}`
+                : 'AI key not configured'}
             </span>
-            <span className="px-3 py-1.5 rounded-xl border bg-slate-50 text-slate-700 border-slate-200 flex items-center gap-1.5">
-              <ScanText className="w-3.5 h-3.5 text-slate-500" />
-              OCR Ready: {status.ocr.available_engines.length > 0 ? status.ocr.available_engines.join(', ') : 'None'}
+            <span className="px-3 py-1 rounded-full border bg-qg-surface text-qg-secondary border-qg-line flex items-center gap-1.5">
+              <ScanText className="w-3.5 h-3.5 text-qg-faint" />
+              OCR: {status.ocr.available_engines.length > 0 ? status.ocr.available_engines.join(', ') : 'None'}
             </span>
           </div>
         )}
 
         {/* Actionable setup hint when GEMINI_API_KEY is not set */}
         {status && !aiConfigured && status.ai.setup_hint && (
-          <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-start gap-3 text-xs text-amber-800">
-            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5 text-amber-600" />
+          <div className="bg-qg-amber-tint border border-qg-amber-soft rounded-tile p-4 flex items-start gap-3 text-[13px] text-qg-amber-ink">
+            <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <div className="space-y-1">
-              <p className="font-bold">Real AI API Key Required for Summarization, Chat & Translation</p>
-              <p className="leading-relaxed">
-                {status.ai.setup_hint} Document extraction (PDF, DOCX, PPTX, TXT) and offline OCR already work immediately.
+              <p className="font-semibold">AI API key required for summarization, chat, and translation</p>
+              <p className="leading-relaxed opacity-90">
+                {status.ai.setup_hint} Document extraction and offline OCR are ready.
               </p>
             </div>
           </div>
@@ -254,7 +248,7 @@ export const SmartNotesScreen: React.FC<SmartNotesScreenProps> = ({ onNavigate }
 
         {/* Studio Error */}
         {genError && (
-          <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 flex items-start gap-2.5 text-xs font-semibold text-rose-700">
+          <div role="alert" className="bg-qg-peach-tint border border-qg-peach-soft rounded-tile p-4 flex items-start gap-2.5 text-[13px] font-medium text-qg-peach-ink">
             <AlertTriangle className="w-4 h-4 shrink-0 mt-0.5" />
             <span>{genError}</span>
           </div>
@@ -305,14 +299,16 @@ export const SmartNotesScreen: React.FC<SmartNotesScreenProps> = ({ onNavigate }
 
             {/* Generating Overlay Card */}
             {(isGenerating || isRegenerating) && (
-              <div className="bg-charcoal text-white rounded-2xl p-6 flex items-center gap-4 border-2 border-slate-900">
-                <Loader2 className="w-7 h-7 animate-spin text-primary shrink-0" />
+              <div className="bg-qg-surface rounded-card p-5 flex items-center gap-4 border border-qg-lavender-soft">
+                <span className="w-10 h-10 rounded-xl bg-qg-lavender-tint text-qg-lavender-ink flex items-center justify-center shrink-0">
+                  <Loader2 className="w-5 h-5 animate-spin" aria-hidden="true" />
+                </span>
                 <div>
-                  <p className="text-sm font-extrabold font-display text-primary">
-                    {isRegenerating ? 'Regenerating Smart Notes...' : 'AI is Reading & Structuring Your Study Material...'}
+                  <p className="text-sm font-semibold text-qg-ink">
+                    {isRegenerating ? 'Regenerating smart notes…' : 'Generating smart notes…'}
                   </p>
-                  <p className="text-xs text-slate-300 mt-0.5">
-                    Processing sections, preserving definitions & formulas, building exam questions, and creating your quick revision sheet.
+                  <p className="text-xs text-qg-muted mt-0.5">
+                    Extracting topics, key points, exam questions, and quick revision checklist.
                   </p>
                 </div>
               </div>

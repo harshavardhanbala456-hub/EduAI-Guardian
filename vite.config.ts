@@ -45,6 +45,21 @@ export default defineConfig(({ mode }) => {
         alias: {
           '@': path.resolve(__dirname, '.'),
         }
-      }
+      },
+      build: {
+        target: 'es2020',
+        sourcemap: false,
+        chunkSizeWarningLimit: 1200,
+        rollupOptions: {
+          output: {
+            manualChunks: {
+              'vendor-react': ['react', 'react-dom'],
+              'vendor-icons': ['lucide-react'],
+              'vendor-tfjs': ['@tensorflow/tfjs', '@tensorflow-models/coco-ssd', '@tensorflow-models/face-landmarks-detection'],
+              'vendor-qr': ['qrcode'],
+            },
+          },
+        },
+      },
     };
 });

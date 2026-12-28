@@ -3,10 +3,25 @@
  * Handles JWT authentication, exams, courses, questions, and proctoring.
  */
 
-const API_BASE = (
+export const API_BASE = (
   (typeof import.meta !== 'undefined' && (import.meta as any).env?.VITE_API_BASE) ||
   '/api'
 ).replace(/\/$/, '');
+
+export const API_ORIGIN = /^https?:\/\//i.test(API_BASE)
+  ? API_BASE.replace(/\/api$/i, '')
+  : '';
+
+/**
+ * Resolve backend-relative paths (/api/..., /media/...) against the configured
+ * API origin when the frontend is deployed separately from the backend (e.g. Vercel).
+ */
+export function resolveApiUrl(path?: string | null): string {
+  if (!path) return '';
+  if (/^(https?:|data:|blob:)/i.test(path)) return path;
+  const normalized = path.startsWith('/') ? path : `/${path}`;
+  return API_ORIGIN ? `${API_ORIGIN}${normalized}` : normalized;
+}
 
 export { getToken as getAccessToken };
 

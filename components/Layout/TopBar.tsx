@@ -1,65 +1,117 @@
-
 import React from 'react';
-import { Search, Bell, ChevronDown } from 'lucide-react';
+import { Bell, ChevronRight, Menu, Search } from 'lucide-react';
 import { User } from '../../types';
-import { roleLabel } from '../../services/roles';
+import { isFacultyRole } from '../../services/roles';
+import { InitialsAvatar } from '../ui/InitialsAvatar';
+import { ThemeToggle } from '../ui/ThemeToggle';
+import { routeBreadcrumb } from './Sidebar';
 
 interface TopBarProps {
   onMenuClick: () => void;
-  isSidebarOpen: boolean;
+  onOpenSearch: () => void;
+  onNavigate: (path: string) => void;
   currentUser?: User;
+  currentPath?: string;
 }
 
-export const TopBar: React.FC<TopBarProps> = ({ onMenuClick, isSidebarOpen, currentUser }) => {
+export const TopBar: React.FC<TopBarProps> = ({
+  onMenuClick,
+  onOpenSearch,
+  onNavigate,
+  currentUser,
+  currentPath = '/dashboard',
+}) => {
+  const faculty = isFacultyRole(currentUser?.role);
+  const displayName = currentUser?.name?.trim() || (faculty ? 'Faculty' : 'Student');
+  const breadcrumb = routeBreadcrumb(currentPath, faculty);
+
   return (
-    <header className="h-20 bg-charcoal-canvas/80 backdrop-blur-md border-b border-slate-100 flex items-center justify-between px-6 md:px-8 sticky top-0 z-20 transition-all duration-300">
-      <div className="flex items-center gap-4">
-        {/* Animated Hamburger Toggle */}
-        <button 
+    <header className="h-14 shrink-0 px-4 lg:px-5 border-b border-qg-line bg-qg-surface/90 backdrop-blur-sm flex items-center justify-between gap-3 sticky top-0 z-20">
+      {/* Left: mobile menu + breadcrumb (Admin) or Search bar (Student) */}
+      <div className="flex items-center gap-3 min-w-0 flex-1">
+        <button
+          type="button"
           onClick={onMenuClick}
-          className="p-2 text-slate-600 hover:bg-slate-100 rounded-lg transition-colors focus:outline-none"
-          aria-label="Toggle Sidebar"
+          aria-label="Open navigation menu"
+          className="lg:hidden w-9 h-9 rounded-[10px] inline-flex items-center justify-center text-qg-secondary hover:bg-qg-mutedSurface hover:text-qg-ink transition-colors shrink-0 cursor-pointer"
         >
-          <div className="w-6 h-5 relative flex flex-col justify-between">
-            <span className={`w-full h-0.5 bg-current rounded-full transform transition-all duration-300 origin-left ${isSidebarOpen ? 'rotate-45 translate-x-px' : ''}`} />
-            <span className={`w-full h-0.5 bg-current rounded-full transition-all duration-300 ${isSidebarOpen ? 'opacity-0 translate-x-2' : 'opacity-100'}`} />
-            <span className={`w-full h-0.5 bg-current rounded-full transform transition-all duration-300 origin-left ${isSidebarOpen ? '-rotate-45 translate-x-px' : ''}`} />
-          </div>
+          <Menu className="w-[18px] h-[18px]" aria-hidden="true" />
         </button>
 
-        {/* Search Bar */}
-        <div className="hidden sm:flex items-center relative group">
-          <Search className="w-4 h-4 absolute left-3 text-slate-400 group-focus-within:text-slate-800 transition-colors" />
-          <input 
-            type="text"
-            placeholder="Search for courses, skills, or videos..."
-            className="w-64 lg:w-96 pl-10 pr-4 py-2.5 bg-white border border-slate-200/60 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-slate-900/5 focus:border-slate-400 transition-all placeholder:text-slate-400"
-          />
-        </div>
+        {faculty ? (
+          <nav aria-label="Breadcrumb" className="flex items-center gap-1.5 text-[13px] min-w-0">
+            <span className="text-qg-muted hidden sm:inline">Workspace</span>
+            <ChevronRight className="w-3.5 h-3.5 text-qg-faint hidden sm:inline shrink-0" aria-hidden="true" />
+            <span className="font-medium text-qg-ink bg-qg-mutedSurface px-2 py-0.5 rounded-md truncate">
+              {breadcrumb}
+            </span>
+          </nav>
+        ) : (
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            className="flex items-center justify-between gap-3 w-full max-w-[300px] h-9 px-3 rounded-[10px] bg-qg-mutedSurface/80 border border-qg-line text-[13px] text-qg-muted hover:border-qg-line-strong hover:text-qg-ink transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <Search className="w-3.5 h-3.5 text-qg-faint shrink-0" aria-hidden="true" />
+              <span className="truncate">Search…</span>
+            </span>
+            <kbd className="hidden sm:inline-flex items-center px-1.5 py-0.5 rounded bg-qg-surface border border-qg-line text-[10.5px] font-mono text-qg-muted shrink-0">
+              ⌘ K
+            </kbd>
+          </button>
+        )}
       </div>
 
-      {/* Right Actions */}
-      <div className="flex items-center gap-3 md:gap-5">
-        <button className="p-2.5 text-slate-400 hover:text-slate-600 hover:bg-slate-50 rounded-full transition-colors relative border border-transparent hover:border-slate-100">
-            <Bell className="w-5 h-5" />
-            <span className="absolute top-2 right-2.5 w-2 h-2 bg-primary rounded-full border-2 border-white shadow-sm shadow-primary/40"></span>
+      {/* Right actions */}
+      <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+        {faculty && (
+          <button
+            type="button"
+            onClick={onOpenSearch}
+            aria-label="Search workspace"
+            className="hidden sm:inline-flex items-center justify-between gap-4 h-9 w-52 lg:w-60 px-3 rounded-[10px] bg-qg-mutedSurface/80 border border-qg-line text-[13px] text-qg-muted hover:border-qg-line-strong hover:text-qg-ink transition-colors cursor-pointer"
+          >
+            <span className="flex items-center gap-2 min-w-0">
+              <Search className="w-3.5 h-3.5 text-qg-faint shrink-0" aria-hidden="true" />
+              <span className="truncate">Search…</span>
+            </span>
+            <kbd className="inline-flex items-center px-1.5 py-0.5 rounded bg-qg-surface border border-qg-line text-[10.5px] font-mono text-qg-muted shrink-0">
+              ⌘ K
+            </kbd>
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={onOpenSearch}
+          aria-label="Search"
+          className="sm:hidden w-8 h-8 rounded-full inline-flex items-center justify-center text-qg-secondary hover:bg-qg-mutedSurface cursor-pointer"
+        >
+          <Search className="w-4 h-4" aria-hidden="true" />
         </button>
 
-        <div className="h-8 w-px bg-slate-200 hidden md:block"></div>
+        <ThemeToggle />
 
-        <button className="flex items-center gap-3 pl-1 pr-2 py-1 rounded-full hover:bg-white transition-all border border-transparent hover:border-slate-100/80">
-            <div className="w-9 h-9 rounded-full border border-slate-200 overflow-hidden bg-white flex items-center justify-center p-[2px]">
-                <img 
-                    src={`https://api.dicebear.com/7.x/initials/svg?seed=${currentUser?.name || 'User'}&backgroundColor=111217,c3f53c&fontSize=40&fontWeight=700`} 
-                    alt="Profile" 
-                    className="w-full h-full rounded-full object-cover"
-                />
-            </div>
-            <div className="hidden md:block text-left">
-                <p className="text-sm font-semibold text-slate-800 leading-none">{currentUser?.name || 'Alex Johnson'}</p>
-                <p className="text-[10px] text-slate-400 font-bold mt-1 uppercase tracking-wider">{roleLabel(currentUser?.role)}</p>
-            </div>
-            <ChevronDown className="w-4 h-4 text-slate-400 hidden md:block" />
+        <button
+          type="button"
+          onClick={() => onNavigate(faculty ? '/ai-proctoring' : '/exams')}
+          aria-label={faculty ? 'Open proctoring alerts' : 'Open upcoming exams'}
+          className="w-8 h-8 rounded-full inline-flex items-center justify-center text-qg-secondary hover:bg-qg-mutedSurface hover:text-qg-ink transition-colors cursor-pointer border border-transparent hover:border-qg-line"
+        >
+          <Bell className="w-4 h-4" aria-hidden="true" />
+        </button>
+
+        <button
+          type="button"
+          onClick={() => onNavigate('/settings')}
+          aria-label={`Account settings for ${displayName}`}
+          className="inline-flex items-center gap-2 rounded-full pl-0.5 pr-1 sm:pr-2 py-0.5 hover:bg-qg-mutedSurface transition-colors cursor-pointer"
+        >
+          <InitialsAvatar name={displayName} size="sm" tone={faculty ? 'lavender' : 'sky'} />
+          <span className="hidden md:inline text-[13px] font-medium text-qg-ink max-w-[120px] truncate">
+            {displayName.split(' ')[0]}
+          </span>
         </button>
       </div>
     </header>

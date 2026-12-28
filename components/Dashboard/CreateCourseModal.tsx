@@ -107,17 +107,17 @@ export const CreateCourseModal: React.FC<CreateCourseModalProps> = ({ isOpen, on
       setIsLoading(false);
       setShowSuccess(true);
       
-      // Create new course object
+      // Avoid fabricated lesson counts or random stock thumbnails
       const newCourse: Course = {
-        id: Math.random().toString(36).substr(2, 9),
-        title: `Course from ${url.substring(0, 20)}...`, // Mock title
+        id: crypto.randomUUID(),
+        title: url,
         instructor: 'AI Generated',
         progress: 0,
         completedLessons: 0,
-        totalLessons: Math.floor(Math.random() * 10) + 5,
-        thumbnail: `https://picsum.photos/seed/${Math.random()}/400/225`,
+        totalLessons: 0,
+        thumbnail: '',
         difficulty: difficulty as any,
-        category: category.label.split(' ')[0] // Simple category extraction
+        category: category.label.split(' ')[0]
       };
 
       setTimeout(() => {

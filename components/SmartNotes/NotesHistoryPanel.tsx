@@ -13,6 +13,8 @@ import {
 } from 'lucide-react';
 import { smartNotesAPI } from '../../services/apiService';
 import { SmartNoteSummary, SUMMARY_LENGTH_OPTIONS } from './types';
+import { Pagination, SkeletonCardGrid } from '../ui';
+import { usePagination } from '../../hooks/usePagination';
 
 interface NotesHistoryPanelProps {
   notes: SmartNoteSummary[];
@@ -49,6 +51,7 @@ export const NotesHistoryPanel: React.FC<NotesHistoryPanelProps> = ({
   const [editTitle, setEditTitle] = useState('');
   const [deletingId, setDeletingId] = useState<number | null>(null);
   const [downloadingId, setDownloadingId] = useState<string | null>(null);
+  const pager = usePagination(notes, 6, `${searchQuery}-${selectedSubject}-${selectedLength}`);
 
   const handleRenameSave = async (noteId: number) => {
     if (!editTitle.trim()) return;
@@ -124,35 +127,34 @@ export const NotesHistoryPanel: React.FC<NotesHistoryPanelProps> = ({
         </div>
       </div>
 
-      <div className="p-5">
+      <div className="p-5 bg-qg-surface space-y-5">
         {isLoading ? (
-          <div className="py-10 flex items-center justify-center text-slate-500 text-xs font-bold gap-2">
-            <Loader2 className="w-4 h-4 animate-spin" /> Loading saved notes...
-          </div>
+          <SkeletonCardGrid count={3} />
         ) : notes.length === 0 ? (
-          <div className="py-12 text-center space-y-2 text-slate-400">
+          <div className="py-12 text-center space-y-2 text-qg-muted">
             <FolderOpen className="w-8 h-8 mx-auto opacity-60" />
-            <p className="text-sm font-bold text-slate-600">No saved smart notes found</p>
+            <p className="text-sm font-medium text-qg-ink">No saved smart notes found</p>
             <p className="text-xs">Upload study material or adjust your search filter.</p>
           </div>
         ) : (
+          <>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4">
-            {notes.map((n) => {
+            {pager.pageItems.map((n) => {
               const isActive = activeNoteId === n.id;
               return (
                 <div
                   key={n.id}
-                  className={`p-4 rounded-2xl border-2 transition-all flex flex-col gap-3 ${
+                  className={`p-4 rounded-card border transition-colors flex flex-col gap-3 ${
                     isActive
-                      ? 'border-charcoal bg-primary/10'
-                      : 'border-slate-200 bg-white hover:border-slate-400'
+                      ? 'border-qg-forest bg-qg-lavender-tint/60'
+                      : 'border-qg-line bg-qg-surface hover:border-qg-line-strong'
                   }`}
                 >
                   <div className="flex items-start justify-between gap-2">
-                    <span className="px-2 py-0.5 rounded-full bg-charcoal text-primary text-[10px] font-mono font-black uppercase truncate max-w-[140px]">
+                    <span className="px-2.5 py-0.5 rounded-full bg-qg-lavender-tint border border-qg-lavender-soft text-qg-lavender-ink text-[11px] font-medium truncate max-w-[150px]">
                       {n.subject || 'General'}
                     </span>
-                    <span className="px-2 py-0.5 rounded-full bg-slate-100 text-slate-600 text-[10px] font-mono font-bold shrink-0">
+                    <span className="px-2 py-0.5 rounded-full bg-qg-mutedSurface text-qg-secondary text-[11px] font-medium shrink-0">
                       {n.summary_length_label || `${n.target_percentage}%`}
                     </span>
                   </div>
@@ -164,12 +166,12 @@ export const NotesHistoryPanel: React.FC<NotesHistoryPanelProps> = ({
                         onChange={(e) => setEditTitle(e.target.value)}
                         onKeyDown={(e) => e.key === 'Enter' && handleRenameSave(n.id)}
                         autoFocus
-                        className="flex-1 px-2.5 py-1.5 border border-slate-300 rounded-lg text-xs font-bold bg-white"
+                        className="flex-1 px-2.5 py-1.5 border border-qg-line-strong rounded-lg text-xs font-medium bg-qg-surface text-qg-ink"
                       />
-                      <button type="button" onClick={() => handleRenameSave(n.id)} className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg">
+                      <button type="button" onClick={() => handleRenameSave(n.id)} aria-label="Save title" className="p-1.5 text-qg-mint-ink hover:bg-qg-mint-tint rounded-lg cursor-pointer">
                         <Check className="w-3.5 h-3.5" />
                       </button>
-                      <button type="button" onClick={() => setEditingId(null)} className="p-1.5 text-slate-400 hover:bg-slate-100 rounded-lg">
+                      <button type="button" onClick={() => setEditingId(null)} aria-label="Cancel rename" className="p-1.5 text-qg-muted hover:bg-qg-mutedSurface rounded-lg cursor-pointer">
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
@@ -177,22 +179,22 @@ export const NotesHistoryPanel: React.FC<NotesHistoryPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenNote(n.id)}
-                      className="text-left group"
+                      className="text-left group cursor-pointer"
                     >
-                      <h3 className="text-sm font-extrabold font-display text-slate-900 group-hover:underline line-clamp-2">
+                      <h3 className="text-[14.5px] font-semibold text-qg-ink group-hover:text-qg-cobalt line-clamp-2 transition-colors">
                         {n.title}
                       </h3>
                       {n.overview && (
-                        <p className="text-xs text-slate-500 line-clamp-2 mt-1 leading-relaxed">{n.overview}</p>
+                        <p className="text-xs text-qg-muted line-clamp-2 mt-1 leading-relaxed">{n.overview}</p>
                       )}
                     </button>
                   )}
 
-                  <div className="text-[10px] text-slate-400 font-medium flex items-center gap-3 mt-auto pt-1 border-t border-slate-100">
+                  <div className="text-[11px] text-qg-muted flex items-center gap-3 mt-auto pt-2 border-t border-qg-line">
                     <span className="flex items-center gap-1 uppercase font-mono">
                       <FileText className="w-3 h-3" /> {n.document_source_type}
                     </span>
-                    <span className="flex items-center gap-1">
+                    <span className="flex items-center gap-1 tabular-nums">
                       <Clock className="w-3 h-3" /> {new Date(n.updated_at).toLocaleDateString()}
                     </span>
                   </div>
@@ -201,16 +203,16 @@ export const NotesHistoryPanel: React.FC<NotesHistoryPanelProps> = ({
                     <button
                       type="button"
                       onClick={() => onOpenNote(n.id)}
-                      className="flex-1 px-3 py-1.5 rounded-lg bg-charcoal text-primary text-[11px] font-bold hover:bg-slate-800"
+                      className="flex-1 px-3 py-1.5 rounded-full bg-qg-forest text-white text-xs font-medium hover:bg-qg-forest/90 transition-colors cursor-pointer"
                     >
-                      Open Notes
+                      Open notes
                     </button>
                     <button
                       type="button"
                       onClick={() => handleQuickDownload(n, 'pdf')}
                       disabled={downloadingId !== null}
                       title="Download PDF"
-                      className="px-2 py-1.5 rounded-lg border border-slate-200 bg-white text-[10px] font-bold text-slate-700 hover:bg-slate-100 flex items-center gap-1"
+                      className="px-2.5 py-1.5 rounded-full border border-qg-line bg-qg-surface text-[11px] font-medium text-qg-ink hover:bg-qg-mutedSurface flex items-center gap-1 cursor-pointer"
                     >
                       {downloadingId === `${n.id}-pdf` ? <Loader2 className="w-3 h-3 animate-spin" /> : <Download className="w-3 h-3" />}
                       PDF
@@ -219,7 +221,8 @@ export const NotesHistoryPanel: React.FC<NotesHistoryPanelProps> = ({
                       type="button"
                       onClick={() => { setEditingId(n.id); setEditTitle(n.title); }}
                       title="Rename"
-                      className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-slate-900 hover:bg-slate-100"
+                      aria-label="Rename note"
+                      className="p-1.5 rounded-full border border-qg-line bg-qg-surface text-qg-muted hover:text-qg-ink hover:bg-qg-mutedSurface cursor-pointer"
                     >
                       <Pencil className="w-3.5 h-3.5" />
                     </button>
@@ -228,7 +231,8 @@ export const NotesHistoryPanel: React.FC<NotesHistoryPanelProps> = ({
                       onClick={() => handleDelete(n.id)}
                       disabled={deletingId === n.id}
                       title="Delete note"
-                      className="p-1.5 rounded-lg border border-slate-200 bg-white text-slate-500 hover:text-rose-600 hover:bg-rose-50"
+                      aria-label="Delete note"
+                      className="p-1.5 rounded-full border border-qg-line bg-qg-surface text-qg-muted hover:text-qg-peach-ink hover:bg-qg-peach-tint cursor-pointer"
                     >
                       {deletingId === n.id ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Trash2 className="w-3.5 h-3.5" />}
                     </button>
@@ -237,6 +241,16 @@ export const NotesHistoryPanel: React.FC<NotesHistoryPanelProps> = ({
               );
             })}
           </div>
+          <Pagination
+            currentPage={pager.currentPage}
+            totalItems={pager.totalItems}
+            pageSize={pager.pageSize}
+            onPageChange={pager.setPage}
+            onPageSizeChange={pager.setPageSize}
+            pageSizeOptions={[6, 12, 24]}
+            itemLabel="saved notes"
+          />
+          </>
         )}
       </div>
     </div>

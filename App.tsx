@@ -116,10 +116,12 @@ const AppRoutes: React.FC = () => {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-slate-50">
-        <div className="text-center">
-          <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mx-auto mb-4"></div>
-          <p className="text-slate-500 text-sm font-medium">Loading...</p>
+      <div className="min-h-screen flex items-center justify-center bg-qg-canvas">
+        <div className="flex flex-col items-center gap-3 text-center">
+          <div className="w-10 h-10 rounded-xl bg-[#224228] flex items-center justify-center shadow-qg-pill">
+            <div className="w-4 h-4 border-2 border-[#F7F1E8] border-t-transparent rounded-full animate-spin" />
+          </div>
+          <p className="text-qg-muted text-sm font-medium">Loading workspace…</p>
         </div>
       </div>
     );

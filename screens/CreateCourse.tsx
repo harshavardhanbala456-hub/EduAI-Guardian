@@ -358,42 +358,12 @@ export const CreateCourseScreen: React.FC<CreateCourseScreenProps> = ({ onNaviga
 
   return (
     <DashboardLayout currentUser={user} onNavigate={onNavigate} currentPath="/courses">
-      <div className="animate-slide-up pb-16 max-w-[1400px] mx-auto w-full px-2 sm:px-4 text-slate-800 font-sans flex flex-col gap-6">
+      <div className="pb-16 max-w-[1400px] mx-auto w-full text-qg-ink font-sans flex flex-col gap-5">
         
-        {/* ── HEADER ROW ── */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-2 border-b border-slate-200 pb-6">
-          <div className="flex items-center gap-4">
-            <div className="bg-primary/20 border border-slate-200 p-2.5 rounded-2xl md:hidden text-slate-900">
-              <ShieldCheck className="w-5 h-5" />
-            </div>
-            <div>
-              <h2 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-1 font-mono">Curriculum Creator</h2>
-              <p className="text-slate-900 text-sm font-extrabold font-display">AI Video-To-Course Generator Hub</p>
-            </div>
-          </div>
-
-          <div className="flex items-center gap-4 self-end lg:self-auto">
-            <button className="p-2 text-slate-800 hover:text-slate-950 hover:bg-slate-100 rounded-xl transition-all relative border border-slate-200 bg-white">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full border border-white"></span>
-            </button>
-            <div className="relative shrink-0 select-none cursor-pointer">
-              <div className="w-9 h-9 rounded-full p-[2px] bg-white border border-slate-200 hover:border-slate-300 transition-all flex items-center justify-center">
-                <img 
-                  src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.name}&backgroundColor=111217,c3f53c&fontSize=40&fontWeight=700`} 
-                  alt="Profile" 
-                  className="w-full h-full rounded-full object-cover" 
-                  onClick={() => onNavigate('/settings')}
-                />
-              </div>
-            </div>
-          </div>
-        </div>
-
         {/* ── TITLE BLOCK ── */}
-        <div className="flex flex-col gap-1 mb-2">
-          <h1 className="text-3xl font-extrabold text-slate-900 tracking-tight font-display">Create a New Course</h1>
-          <p className="text-slate-500 text-sm font-semibold leading-relaxed">Transform any YouTube programming course or playlist into a personalized, structured learning curriculum with interactive labs, coding challenges, quizzes, and proctored certification exams.</p>
+        <div className="flex flex-col gap-1">
+          <h1 className="font-display text-[32px] font-medium text-qg-ink tracking-tight leading-tight">Create a new course</h1>
+          <p className="text-qg-muted text-sm leading-relaxed max-w-3xl">Turn a YouTube video or playlist into a structured study plan with lessons, quizzes, coding challenges, and revision.</p>
         </div>
 
         {/* ── TOP TWO GRID COLUMNS (Side-by-side stretch with no empty spacing) ── */}
@@ -817,7 +787,7 @@ export const CreateCourseScreen: React.FC<CreateCourseScreenProps> = ({ onNaviga
             
             {/* Feature 1 */}
             <div className="bg-slate-50/40 border border-slate-200/60 rounded-2xl p-5 flex flex-col items-start gap-4 transition-all duration-300 hover:border-slate-350 hover:bg-slate-50 hover:shadow-md hover:-translate-y-1 cursor-pointer group">
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white border border-slate-200/85 text-slate-800 transition-all duration-300 group-hover:bg-[#c3f53c] group-hover:border-[#c3f53c] group-hover:text-slate-950 shrink-0 shadow-sm">
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white border border-slate-200/85 text-slate-800 transition-all duration-300 group-hover:bg-[#CED4B8] group-hover:border-[#224228] group-hover:text-slate-950 shrink-0 shadow-sm">
                 <Brain className="w-5 h-5" />
               </div>
               <div>
@@ -828,7 +798,7 @@ export const CreateCourseScreen: React.FC<CreateCourseScreenProps> = ({ onNaviga
 
             {/* Feature 2 */}
             <div className="bg-slate-50/40 border border-slate-200/60 rounded-2xl p-5 flex flex-col items-start gap-4 transition-all duration-300 hover:border-slate-350 hover:bg-slate-50 hover:shadow-md hover:-translate-y-1 cursor-pointer group">
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white border border-slate-200/85 text-slate-800 transition-all duration-300 group-hover:bg-[#c3f53c] group-hover:border-[#c3f53c] group-hover:text-slate-950 shrink-0 shadow-sm">
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white border border-slate-200/85 text-slate-800 transition-all duration-300 group-hover:bg-[#CED4B8] group-hover:border-[#224228] group-hover:text-slate-950 shrink-0 shadow-sm">
                 <Clock className="w-5 h-5" />
               </div>
               <div>
@@ -839,7 +809,7 @@ export const CreateCourseScreen: React.FC<CreateCourseScreenProps> = ({ onNaviga
 
             {/* Feature 3 */}
             <div className="bg-slate-50/40 border border-slate-200/60 rounded-2xl p-5 flex flex-col items-start gap-4 transition-all duration-300 hover:border-slate-350 hover:bg-slate-50 hover:shadow-md hover:-translate-y-1 cursor-pointer group">
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white border border-slate-200/85 text-slate-800 transition-all duration-300 group-hover:bg-[#c3f53c] group-hover:border-[#c3f53c] group-hover:text-slate-950 shrink-0 shadow-sm">
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white border border-slate-200/85 text-slate-800 transition-all duration-300 group-hover:bg-[#CED4B8] group-hover:border-[#224228] group-hover:text-slate-950 shrink-0 shadow-sm">
                 <ClipboardList className="w-5 h-5" />
               </div>
               <div>
@@ -850,7 +820,7 @@ export const CreateCourseScreen: React.FC<CreateCourseScreenProps> = ({ onNaviga
 
             {/* Feature 4 */}
             <div className="bg-slate-50/40 border border-slate-200/60 rounded-2xl p-5 flex flex-col items-start gap-4 transition-all duration-300 hover:border-slate-350 hover:bg-slate-50 hover:shadow-md hover:-translate-y-1 cursor-pointer group">
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white border border-slate-200/85 text-slate-800 transition-all duration-300 group-hover:bg-[#c3f53c] group-hover:border-[#c3f53c] group-hover:text-slate-950 shrink-0 shadow-sm">
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white border border-slate-200/85 text-slate-800 transition-all duration-300 group-hover:bg-[#CED4B8] group-hover:border-[#224228] group-hover:text-slate-950 shrink-0 shadow-sm">
                 <RotateCcw className="w-5 h-5" />
               </div>
               <div>
@@ -861,7 +831,7 @@ export const CreateCourseScreen: React.FC<CreateCourseScreenProps> = ({ onNaviga
 
             {/* Feature 5 */}
             <div className="bg-slate-50/40 border border-slate-200/60 rounded-2xl p-5 flex flex-col items-start gap-4 transition-all duration-300 hover:border-slate-350 hover:bg-slate-50 hover:shadow-md hover:-translate-y-1 cursor-pointer group">
-              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white border border-slate-200/85 text-slate-800 transition-all duration-300 group-hover:bg-[#c3f53c] group-hover:border-[#c3f53c] group-hover:text-slate-950 shrink-0 shadow-sm">
+              <div className="w-11 h-11 rounded-xl flex items-center justify-center bg-white border border-slate-200/85 text-slate-800 transition-all duration-300 group-hover:bg-[#CED4B8] group-hover:border-[#224228] group-hover:text-slate-950 shrink-0 shadow-sm">
                 <Camera className="w-5 h-5" />
               </div>
               <div>
@@ -1402,7 +1372,7 @@ export const CreateCourseScreen: React.FC<CreateCourseScreenProps> = ({ onNaviga
                           className="w-full flex items-center justify-between px-4 py-3.5 hover:bg-slate-100/70 transition-colors font-mono uppercase text-xs text-left"
                         >
                           <div className="flex items-center gap-3 min-w-0">
-                            <div className="w-6 h-6 rounded-lg bg-slate-900 text-[#c3f53c] flex items-center justify-center font-bold text-[10px] shrink-0">
+                            <div className="w-6 h-6 rounded-lg bg-slate-900 text-[#CED4B8] flex items-center justify-center font-bold text-[10px] shrink-0">
                               {dayNum}
                             </div>
                             <span className="font-extrabold text-slate-900 truncate">Day {dayNum}: {m.title}</span>
@@ -1423,7 +1393,7 @@ export const CreateCourseScreen: React.FC<CreateCourseScreenProps> = ({ onNaviga
                                 setIsPlanOpen(false);
                                 onNavigate(`/course/${generatedCourseId}/learn?module_id=${m.id}`);
                               }}
-                              className="px-4 py-2 rounded-xl bg-slate-900 text-[#c3f53c] text-[10px] font-black uppercase tracking-wider shrink-0 cursor-pointer"
+                              className="px-4 py-2 rounded-xl bg-slate-900 text-[#CED4B8] text-[10px] font-black uppercase tracking-wider shrink-0 cursor-pointer"
                             >
                               Watch Cut Clip
                             </button>

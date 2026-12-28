@@ -2,22 +2,284 @@
 @tailwind components;
 @tailwind utilities;
 
-/* Smooth & Momentum Scrolling for Viewports & Main Containers (Prevents coordinate offset bugs for fixed modals) */
+/* ==========================================================================
+   QuantumGuard Design Tokens — Oura Editorial System (via awesome-design-md)
+   Warm Linen Paper (#F7F1E8), Deep Forest (#224228), Action Cobalt (#2A72DE),
+   Antique Ochre (#AF751B), Sage (#5C6F5D / #CED4B8), Clay/Alert (#6B443D / #D64531)
+   Optional Warm Obsidian mode via [data-theme="dim"].
+   Values are RGB triplets so Tailwind opacity modifiers work seamlessly.
+   ========================================================================== */
+:root {
+  color-scheme: light;
+
+  /* Warm Paper Neutrals & Surfaces */
+  --qg-outer: 239 233 222;          /* #EFE9DE outer linen frame */
+  --qg-canvas: 247 241 232;         /* #F7F1E8 Oura warm paper canvas */
+  --qg-canvas-alt: 238 232 219;     /* #EEE8DB deeper parchment wash */
+  --qg-canvas-rose: 244 234 224;    /* #F4EAE0 subtle clay-cream warmth */
+  --qg-sidebar: 251 248 243;        /* #FBF8F3 quiet ivory rail */
+  --qg-surface: 255 255 255;        /* #FFFFFF crisp paper cards */
+  --qg-surface-muted: 242 237 228;  /* #F2EDE4 stone-tinted wells */
+  --qg-line: 225 220 211;           /* #E1DCD3 Oura hairline */
+  --qg-line-strong: 204 198 186;    /* #CCC6BA hover/active border */
+
+  /* Ink & Copy (≥ 5.2:1 contrast for muted labels on white) */
+  --qg-ink: 28 27 26;               /* #1C1B1A espresso-ink */
+  --qg-secondary: 74 71 65;         /* #4A4741 Oura stone */
+  --qg-muted: 104 100 93;           /* #68645D warm ash (readable) */
+  --qg-faint: 138 133 125;          /* #8A857D decorative icons */
+
+  /* Semantic Palette mapped cleanly to Oura tokens:
+     - lavender slot -> Deep Forest (#224228) [primary brand/mastery/live identity]
+     - sky slot      -> Action Cobalt (#2A72DE) [decisive CTAs & links]
+     - mint slot     -> Sage / Forest-Green (#3D6B46) [verified / positive]
+     - amber slot    -> Antique Ochre (#AF751B) [warnings / pending]
+     - peach slot    -> Terracotta Alert (#C93B25) [violations / critical] */
+  --qg-lavender: 34 66 40;          /* #224228 Oura Deep Forest */
+  --qg-lavender-soft: 206 212 184;  /* #CED4B8 Oura Sage Pale */
+  --qg-lavender-tint: 237 241 232;  /* #EDF1E8 pale sage tint */
+  --qg-lavender-ink: 26 53 31;      /* #1A351F deep forest ink */
+
+  --qg-sky: 42 114 222;             /* #2A72DE Oura Action Cobalt */
+  --qg-sky-soft: 194 217 248;       /* #C2D9F8 soft cobalt */
+  --qg-sky-tint: 235 242 252;       /* #EBF2FC crisp blue wash */
+  --qg-sky-ink: 24 76 161;          /* #184CA1 deep cobalt ink */
+
+  --qg-mint: 61 107 70;             /* #3D6B46 Oura Forest-Olive */
+  --qg-mint-soft: 196 218 197;      /* #C4DAC5 soft botanical */
+  --qg-mint-tint: 233 243 234;      /* #E9F3EA botanical tint */
+  --qg-mint-ink: 34 66 40;          /* #224228 deep forest ink */
+
+  --qg-amber: 175 117 27;           /* #AF751B Oura Antique Gold */
+  --qg-amber-soft: 235 210 160;     /* #EBD2A0 pale ochre */
+  --qg-amber-tint: 250 241 224;     /* #FAF1E0 warm ochre tint */
+  --qg-amber-ink: 104 77 7;         /* #684D07 Oura Gold Deep */
+
+  --qg-peach: 201 59 37;            /* #C93B25 Crisp Alert (from #e33a22 + #6b443d) */
+  --qg-peach-soft: 242 200 192;     /* #F2C8C0 soft clay-red */
+  --qg-peach-tint: 252 238 235;     /* #FCEEEB warm clay wash */
+  --qg-peach-ink: 107 39 28;        /* #6B271C deep clay-red ink */
+
+  /* Native Oura named helpers */
+  --qg-forest: 34 66 40;
+  --qg-cobalt: 42 114 222;
+  --qg-ochre: 175 117 27;
+  --qg-clay: 107 68 61;
+  --qg-sage: 92 111 93;
+
+  /* Editorial Shadows & Stripes */
+  --qg-shadow-card: 0 1px 2px rgba(28, 27, 26, 0.04);
+  --qg-shadow-pill: 0 1px 2px rgba(28, 27, 26, 0.08);
+  --qg-shadow-shell: 0 2px 10px rgba(28, 27, 26, 0.045);
+  --qg-shadow-popover: 0 16px 36px rgba(28, 27, 26, 0.14), 0 2px 6px rgba(28, 27, 26, 0.06);
+  --qg-stripe-bg: rgba(28, 27, 26, 0.055);
+}
+
+/* Warm Espresso-Obsidian Dark Mode (Oura Ink Band) */
+html[data-theme="dim"] {
+  color-scheme: dark;
+
+  --qg-outer: 16 15 13;             /* #100F0D */
+  --qg-canvas: 20 19 17;            /* #141311 warm obsidian paper */
+  --qg-canvas-alt: 27 25 22;        /* #1B1916 */
+  --qg-canvas-rose: 30 25 22;       /* #1E1916 faint clay warmth */
+  --qg-sidebar: 24 23 20;           /* #181714 */
+  --qg-surface: 31 30 26;           /* #1F1E1A raised espresso card */
+  --qg-surface-muted: 40 38 33;     /* #282621 subtle well */
+  --qg-line: 54 51 44;              /* #36332C warm stone rule */
+  --qg-line-strong: 76 72 62;       /* #4C483E */
+
+  --qg-ink: 245 239 230;            /* #F5EFE6 warm ivory */
+  --qg-secondary: 206 198 186;      /* #CEC6BA */
+  --qg-muted: 158 151 140;          /* #9E978C */
+  --qg-faint: 118 112 103;          /* #767067 */
+
+  --qg-lavender: 132 169 124;       /* #84A97C luminous sage-forest */
+  --qg-lavender-soft: 56 76 52;
+  --qg-lavender-tint: 37 49 36;
+  --qg-lavender-ink: 206 226 198;
+
+  --qg-sky: 96 155 240;             /* #609BF0 calm cobalt */
+  --qg-sky-soft: 39 64 102;
+  --qg-sky-tint: 27 42 66;
+  --qg-sky-ink: 194 221 252;
+
+  --qg-mint: 120 176 124;
+  --qg-mint-soft: 42 70 46;
+  --qg-mint-tint: 30 48 33;
+  --qg-mint-ink: 198 232 200;
+
+  --qg-amber: 221 170 97;           /* #DDAA61 Oura gold-soft */
+  --qg-amber-soft: 86 64 28;
+  --qg-amber-tint: 58 44 20;
+  --qg-amber-ink: 246 218 164;
+
+  --qg-peach: 235 110 90;
+  --qg-peach-soft: 92 40 34;
+  --qg-peach-tint: 64 29 25;
+  --qg-peach-ink: 252 198 188;
+
+  --qg-forest: 132 169 124;
+  --qg-cobalt: 96 155 240;
+  --qg-ochre: 221 170 97;
+  --qg-clay: 190 132 118;
+  --qg-sage: 148 168 134;
+
+  --qg-shadow-card: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --qg-shadow-pill: 0 1px 3px rgba(0, 0, 0, 0.45);
+  --qg-shadow-shell: 0 2px 12px rgba(0, 0, 0, 0.45);
+  --qg-shadow-popover: 0 18px 42px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(76, 72, 62, 0.7);
+  --qg-stripe-bg: rgba(245, 239, 230, 0.065);
+}
+
+@layer base {
+  html,
+  body {
+    background-color: rgb(var(--qg-outer));
+    color: rgb(var(--qg-ink));
+    font-family: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  html[data-theme="dim"] select {
+    background-color: rgb(var(--qg-surface));
+    color: rgb(var(--qg-ink));
+  }
+
+  button,
+  a,
+  input,
+  select,
+  textarea {
+    touch-action: manipulation;
+  }
+
+  :focus-visible {
+    outline: 2px solid rgb(var(--qg-cobalt) / 0.75);
+    outline-offset: 2px;
+  }
+
+  h1, h2, h3 {
+    text-wrap: balance;
+  }
+}
+
+/* Warm Linen Paper Student Backdrop (Oura editorial surface, calm subtle warmth) */
+.qg-canvas-student {
+  background-color: rgb(var(--qg-canvas));
+  background-image:
+    radial-gradient(55% 45% at 100% 0%, rgb(var(--qg-canvas-alt) / 0.8) 0%, transparent 70%),
+    radial-gradient(45% 45% at 0% 100%, rgb(var(--qg-canvas-rose) / 0.75) 0%, transparent 70%);
+}
+
+/* Faculty / Admin Crisp Paper Workspace */
+.qg-canvas-admin {
+  background-color: rgb(var(--qg-canvas));
+}
+
+/* Diagonal striped progress bar track */
+.qg-striped-track {
+  background-image: repeating-linear-gradient(
+    -45deg,
+    var(--qg-stripe-bg),
+    var(--qg-stripe-bg) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+/* Calm editorial shimmer skeleton animation */
+@keyframes qgShimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+.qg-skeleton {
+  background: linear-gradient(
+    90deg,
+    rgb(var(--qg-surface-muted)) 25%,
+    rgb(var(--qg-line) / 0.55) 50%,
+    rgb(var(--qg-surface-muted)) 75%
+  );
+  background-size: 200% 100%;
+  animation: qgShimmer 1.5s ease-in-out infinite;
+}
+
+/* Smooth page enter (subtle, single editorial settle) */
+@keyframes qgPageEnter {
+  from {
+    opacity: 0;
+    transform: translateY(4px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.qg-page-enter {
+  animation: qgPageEnter 0.22s ease-out;
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Warm Obsidian compatibility for legacy child components using Tailwind slate/white classes */
+html[data-theme="dim"] .qg-dim-scope .bg-white {
+  background-color: rgb(var(--qg-surface));
+}
+html[data-theme="dim"] .qg-dim-scope .bg-slate-50,
+html[data-theme="dim"] .qg-dim-scope .bg-slate-50\/50,
+html[data-theme="dim"] .qg-dim-scope .bg-slate-50\/60,
+html[data-theme="dim"] .qg-dim-scope .bg-slate-50\/70,
+html[data-theme="dim"] .qg-dim-scope .bg-slate-100 {
+  background-color: rgb(var(--qg-surface-muted));
+}
+html[data-theme="dim"] .qg-dim-scope .text-slate-900,
+html[data-theme="dim"] .qg-dim-scope .text-slate-800 {
+  color: rgb(var(--qg-ink));
+}
+html[data-theme="dim"] .qg-dim-scope .text-slate-700,
+html[data-theme="dim"] .qg-dim-scope .text-slate-600 {
+  color: rgb(var(--qg-secondary));
+}
+html[data-theme="dim"] .qg-dim-scope .text-slate-500,
+html[data-theme="dim"] .qg-dim-scope .text-slate-400 {
+  color: rgb(var(--qg-muted));
+}
+html[data-theme="dim"] .qg-dim-scope .border-slate-100,
+html[data-theme="dim"] .qg-dim-scope .border-slate-200,
+html[data-theme="dim"] .qg-dim-scope .border-slate-200\/60,
+html[data-theme="dim"] .qg-dim-scope .border-slate-200\/70,
+html[data-theme="dim"] .qg-dim-scope .border-slate-300 {
+  border-color: rgb(var(--qg-line));
+}
+html[data-theme="dim"] .qg-dim-scope input,
+html[data-theme="dim"] .qg-dim-scope textarea {
+  color: rgb(var(--qg-ink));
+}
+
+/* Smooth scrolling & minimal scrollbars */
 .scroll-opt {
-  scroll-behavior: smooth !important;
-  -webkit-overflow-scrolling: touch !important;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
 }
 
-/* Smooth & Hardware-Accelerated 60fps Scrolling for inner lists & non-fixed panels */
 .scroll-gpu {
-  scroll-behavior: smooth !important;
-  -webkit-overflow-scrolling: touch !important;
-  will-change: scroll-position !important;
-  transform: translateZ(0) !important;
-  backface-visibility: hidden !important;
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  will-change: scroll-position;
+  transform: translateZ(0);
+  backface-visibility: hidden;
 }
 
-/* Elegant Technical Scrollbars */
 .custom-scrollbar::-webkit-scrollbar {
   width: 6px;
   height: 6px;
@@ -26,16 +288,41 @@
   background: transparent;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: rgb(var(--qg-line-strong));
   border-radius: 9999px;
 }
 .custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: rgb(var(--qg-faint));
+}
+
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
+}
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 select.appearance-none {
-  -webkit-appearance: none !important;
-  -moz-appearance: none !important;
-  appearance: none !important;
-  background-image: none !important;
+  -webkit-appearance: none;
+  -moz-appearance: none;
+  appearance: none;
+  background-image: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media (pointer: fine) {
+  html {
+    overscroll-behavior: none;
+  }
 }

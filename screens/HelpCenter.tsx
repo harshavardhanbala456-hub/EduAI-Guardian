@@ -34,48 +34,45 @@ export const HelpCenterScreen: React.FC<HelpCenterProps> = ({ onNavigate }) => {
   ];
 
   const categories = [
-    { title: 'Getting Started', icon: Book, count: 5 },
-    { title: 'Exams & Proctoring', icon: FileText, count: 12 },
-    { title: 'Account & Billing', icon: UserIcon, count: 4 },
-    { title: 'Technical Support', icon: HelpCircle, count: 8 },
+    { title: 'Getting started', icon: Book, desc: 'Courses, notes & setup' },
+    { title: 'Exams & proctoring', icon: FileText, desc: 'Dual-cam & review rules' },
+    { title: 'Account', icon: UserIcon, desc: 'Profile & theme settings' },
+    { title: 'Support', icon: HelpCircle, desc: 'Device & camera checks' },
   ];
 
   return (
     <DashboardLayout currentUser={user} onNavigate={onNavigate} currentPath="/help">
-      <div className="max-w-5xl mx-auto pb-12 animate-slide-up">
+      <div className="max-w-4xl mx-auto pb-12 space-y-6">
         
-        {/* Hero Search */}
-        <div className="bg-indigo-600 rounded-3xl p-8 md:p-12 text-center text-white mb-12 shadow-xl shadow-indigo-900/20 relative overflow-hidden">
-            <div className="relative z-10 max-w-2xl mx-auto">
-                <h1 className="text-3xl md:text-4xl font-bold mb-4">How can we help you?</h1>
-                <p className="text-indigo-100 mb-8">Search our knowledge base or browse categories below.</p>
+        {/* Calm Pastel Search Header */}
+        <div className="bg-qg-lavender-tint/70 border border-qg-lavender-soft rounded-shell p-8 text-center">
+            <div className="max-w-xl mx-auto">
+                <h1 className="font-display text-[32px] font-medium text-qg-ink mb-2 leading-tight">Help center</h1>
+                <p className="text-sm text-qg-secondary mb-6">Search common questions about exams, cameras, and courses.</p>
                 
                 <div className="relative">
-                    <Search className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-slate-400" />
+                    <Search className="absolute left-3.5 top-1/2 -translate-y-1/2 w-4 h-4 text-qg-faint" aria-hidden="true" />
                     <input 
                         type="text" 
-                        placeholder="Search for answers (e.g. 'Proctoring setup')" 
-                        className="w-full h-14 pl-12 pr-4 rounded-xl text-slate-900 shadow-lg focus:outline-none focus:ring-4 focus:ring-indigo-400/30 transition-all"
+                        placeholder="Search questions…" 
+                        aria-label="Search help questions"
+                        className="w-full h-11 pl-10 pr-4 rounded-[12px] bg-qg-surface border border-qg-line text-sm text-qg-ink placeholder:text-qg-faint focus:outline-none focus:border-qg-lavender focus:ring-2 focus:ring-qg-lavender/20"
                         value={searchQuery}
                         onChange={(e) => setSearchQuery(e.target.value)}
                     />
                 </div>
             </div>
-            
-            {/* Decorative Circles */}
-            <div className="absolute top-0 left-0 w-64 h-64 bg-white/5 rounded-full -translate-x-1/2 -translate-y-1/2"></div>
-            <div className="absolute bottom-0 right-0 w-48 h-48 bg-white/10 rounded-full translate-x-1/3 translate-y-1/3"></div>
         </div>
 
         {/* Categories */}
-        <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
             {categories.map((cat) => (
-                <div key={cat.title} className="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm hover:shadow-md hover:border-indigo-200 transition-all cursor-pointer group text-center">
-                    <div className="w-12 h-12 bg-indigo-50 text-indigo-600 rounded-full flex items-center justify-center mx-auto mb-4 group-hover:scale-110 transition-transform">
-                        <cat.icon className="w-6 h-6" />
+                <div key={cat.title} className="bg-qg-surface p-5 rounded-card border border-qg-line text-center">
+                    <div className="w-10 h-10 bg-qg-lavender-tint border border-qg-lavender-soft text-qg-lavender-ink rounded-[11px] flex items-center justify-center mx-auto mb-3">
+                        <cat.icon className="w-4.5 h-4.5 w-[18px] h-[18px]" aria-hidden="true" />
                     </div>
-                    <h3 className="font-bold text-slate-900 text-sm mb-1">{cat.title}</h3>
-                    <p className="text-xs text-slate-500">{cat.count} articles</p>
+                    <h3 className="font-medium text-qg-ink text-[13.5px] mb-0.5">{cat.title}</h3>
+                    <p className="text-xs text-qg-muted">{cat.desc}</p>
                 </div>
             ))}
         </div>

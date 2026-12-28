@@ -672,11 +672,11 @@ export const MobileCameraPairScreen: React.FC = () => {
   };
 
   return (
-    <div className="min-h-screen bg-[#111217] text-white font-sans flex flex-col">
+    <div className="min-h-screen bg-[#1C1B1A] text-white font-sans flex flex-col">
       {/* Header */}
       <header className="px-4 py-3 border-b border-white/10 flex items-center justify-between bg-[#1c1e26]">
         <div className="flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-full bg-[#c3f53c] text-[#111217] font-black text-xs flex items-center justify-center font-display">
+          <div className="w-8 h-8 rounded-full bg-[#CED4B8] text-[#111217] font-black text-xs flex items-center justify-center font-display">
             QG
           </div>
           <div>
@@ -695,7 +695,7 @@ export const MobileCameraPairScreen: React.FC = () => {
       <main className="flex-1 flex flex-col items-center justify-center p-4 max-w-md w-full mx-auto">
         {stage === 'claiming' && (
           <div className="text-center space-y-4">
-            <Loader2 className="w-10 h-10 text-[#c3f53c] animate-spin mx-auto" />
+            <Loader2 className="w-10 h-10 text-[#CED4B8] animate-spin mx-auto" />
             <h1 className="text-lg font-bold font-display">Authenticating Pairing Token...</h1>
             <p className="text-xs text-slate-400">Verifying single-use secure QR session with the examination server.</p>
           </div>
@@ -712,18 +712,18 @@ export const MobileCameraPairScreen: React.FC = () => {
               <div className="space-y-2.5">
                 <button
                   onClick={handleReconnect}
-                  className="w-full py-3 rounded-xl bg-[#c3f53c] text-[#111217] font-black text-xs uppercase tracking-wider"
+                  className="w-full py-3 rounded-xl bg-[#CED4B8] text-[#111217] font-black text-xs uppercase tracking-wider"
                 >
                   Switch to Secure HTTPS Camera (LAN)
                 </button>
                 <p className="text-[10px] text-slate-400 leading-relaxed">
-                  Opens <code className="text-[#c3f53c]">https://{window.location.hostname}:3443</code> directly over your Wi-Fi. If Chrome warns once, tap <strong>Advanced → Proceed</strong> to unlock the camera.
+                  Opens <code className="text-[#CED4B8]">https://{window.location.hostname}:3443</code> directly over your Wi-Fi. If Chrome warns once, tap <strong>Advanced → Proceed</strong> to unlock the camera.
                 </p>
               </div>
             ) : mobileSecret && (
               <button
                 onClick={handleReconnect}
-                className="w-full py-3 rounded-xl bg-[#c3f53c] text-[#111217] font-black text-xs uppercase tracking-wider"
+                className="w-full py-3 rounded-xl bg-[#CED4B8] text-[#111217] font-black text-xs uppercase tracking-wider"
               >
                 Retry Camera & Reconnect
               </button>
@@ -734,8 +734,8 @@ export const MobileCameraPairScreen: React.FC = () => {
         {stage === 'consent' && (
           <div className="w-full bg-[#1c1e26] border border-white/10 rounded-2xl p-6 space-y-5">
             <div className="flex items-center gap-3">
-              <div className="w-12 h-12 rounded-2xl bg-[#c3f53c]/15 flex items-center justify-center shrink-0">
-                <Smartphone className="w-6 h-6 text-[#c3f53c]" />
+              <div className="w-12 h-12 rounded-2xl bg-[#CED4B8]/15 flex items-center justify-center shrink-0">
+                <Smartphone className="w-6 h-6 text-[#CED4B8]" />
               </div>
               <div>
                 <h1 className="text-lg font-black font-display leading-tight">Pair Secondary Camera</h1>
@@ -745,7 +745,7 @@ export const MobileCameraPairScreen: React.FC = () => {
 
             <div className="bg-black/30 rounded-xl p-4 space-y-2 text-xs text-slate-300 border border-white/5">
               <p className="font-bold text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-[#c3f53c]" /> Recommended Placement
+                <ShieldCheck className="w-4 h-4 text-[#CED4B8]" /> Recommended Placement
               </p>
               <ul className="list-disc pl-5 space-y-1 text-[11px] text-slate-400">
                 <li>Place your phone 45° to your side so your desk, laptop screen, and surroundings are visible.</li>
@@ -759,7 +759,7 @@ export const MobileCameraPairScreen: React.FC = () => {
                 type="checkbox"
                 checked={consentChecked}
                 onChange={(e) => setConsentChecked(e.target.checked)}
-                className="w-4 h-4 mt-0.5 accent-[#c3f53c]"
+                className="w-4 h-4 mt-0.5 accent-[#224228]"
               />
               <span>
                 I explicitly consent to activating my mobile camera as a secondary invigilation camera for <strong>{examTitle}</strong>.
@@ -769,7 +769,7 @@ export const MobileCameraPairScreen: React.FC = () => {
             <button
               onClick={() => startMobileCamera('environment')}
               disabled={!consentChecked}
-              className="w-full py-3.5 rounded-xl bg-[#c3f53c] text-[#111217] font-black text-xs uppercase tracking-widest disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
+              className="w-full py-3.5 rounded-xl bg-[#CED4B8] text-[#111217] font-black text-xs uppercase tracking-widest disabled:opacity-40 disabled:cursor-not-allowed flex items-center justify-center gap-2"
             >
               <Camera className="w-4 h-4" />
               Activate Mobile Camera
@@ -805,7 +805,7 @@ export const MobileCameraPairScreen: React.FC = () => {
               <button
                 type="button"
                 onClick={() => setShowCoords((v) => !v)}
-                className="absolute top-3 right-3 px-2 py-1 rounded-full bg-black/75 border border-white/15 text-[9px] font-mono font-bold text-[#c3f53c]"
+                className="absolute top-3 right-3 px-2 py-1 rounded-full bg-black/75 border border-white/15 text-[9px] font-mono font-bold text-[#CED4B8]"
               >
                 {showCoords ? 'BOX+COORDS' : 'BOXES'}
               </button>
@@ -904,7 +904,7 @@ export const MobileCameraPairScreen: React.FC = () => {
               </div>
               <div className="flex items-center justify-between">
                 <span className="text-slate-400">AI Environment Monitor</span>
-                <span className={`font-bold text-[11px] text-right ${extraPersonAlert ? 'text-red-400' : 'text-[#c3f53c]'}`}>
+                <span className={`font-bold text-[11px] text-right ${extraPersonAlert ? 'text-red-400' : 'text-[#CED4B8]'}`}>
                   {aiStatus}
                 </span>
               </div>
@@ -919,7 +919,7 @@ export const MobileCameraPairScreen: React.FC = () => {
               </button>
               <button
                 onClick={handleReconnect}
-                className="py-2.5 rounded-xl bg-[#c3f53c]/15 hover:bg-[#c3f53c]/25 border border-[#c3f53c]/30 text-[#c3f53c] text-xs font-bold flex items-center justify-center gap-2"
+                className="py-2.5 rounded-xl bg-[#CED4B8]/15 hover:bg-[#CED4B8]/25 border border-[#224228]/30 text-[#CED4B8] text-xs font-bold flex items-center justify-center gap-2"
               >
                 <Wifi className="w-3.5 h-3.5" /> Reconnect
               </button>

@@ -1,427 +1,681 @@
-
-import React, { useState, useEffect } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
+import {
+  AlertTriangle,
+  ArrowRight,
+  Bell,
+  Camera,
+  CheckCircle2,
+  Download,
+  Hourglass,
+  Loader2,
+  MonitorPlay,
+  MoreHorizontal,
+  ShieldCheck,
+  TrendingUp,
+} from 'lucide-react';
 import { DashboardLayout } from '../components/Layout/DashboardLayout';
+import { AuthImage } from '../components/Proctoring/AuthImage';
+import { DetectionOverlayCanvas } from '../components/Proctoring/DetectionOverlayCanvas';
+import {
+  Button,
+  EmptyState,
+  KpiFooterCard,
+  PageSkeleton,
+  ShellCard,
+  StatusBadge,
+} from '../components/ui';
 import { User } from '../types';
 import { useAuth } from '../services/authContext';
-import { examsAPI } from '../services/apiService';
-import {
-  Users, FileText, Clock, TrendingUp, AlertCircle, CheckCircle, 
-  Eye, MoreHorizontal, ChevronRight, Plus, Search, Filter, 
-  Loader2, Sparkles, Activity, ShieldCheck, ArrowUpRight, ArrowDownRight,
-  MonitorPlay, LayoutDashboard, Database
-} from 'lucide-react';
+import { examsAPI, proctoringAPI } from '../services/apiService';
+import { toAppRole } from '../services/roles';
 
 interface FacultyDashboardProps {
   onNavigate: (path: string) => void;
 }
 
+const CAP_TONES = [
+  { cap: 'bg-qg-lavender-soft text-qg-lavender-ink', dot: 'bg-qg-lavender' },
+  { cap: 'bg-qg-amber-soft text-qg-amber-ink', dot: 'bg-qg-amber' },
+  { cap: 'bg-qg-mint-soft text-qg-mint-ink', dot: 'bg-qg-mint' },
+];
+
+const SITE_BADGE_TONES = [
+  'bg-qg-lavender-tint text-qg-lavender-ink border-qg-lavender-soft',
+  'bg-qg-sky-tint text-qg-sky-ink border-qg-sky-soft',
+  'bg-qg-amber-tint text-qg-amber-ink border-qg-amber-soft',
+  'bg-qg-mint-tint text-qg-mint-ink border-qg-mint-soft',
+];
+
+/**
+ * Image-3 inspired Admin / Faculty Overview Command Center.
+ * 100% real backend data from examsAPI.getDashboardStats() + proctoringAPI.getFacultyOverview().
+ */
 export const FacultyDashboardScreen: React.FC<FacultyDashboardProps> = ({ onNavigate }) => {
   const { user: authUser } = useAuth();
   const [isLoading, setIsLoading] = useState(true);
-
-  // Real data state
-  const [stats, setStats] = useState<any[]>([]);
-  const [upcomingExams, setUpcomingExams] = useState<any[]>([]);
-  const [submissions, setSubmissions] = useState<any[]>([]);
-  const [performanceTrend, setPerformanceTrend] = useState<number[]>([]);
+  const [dashStats, setDashStats] = useState<any>({});
+  const [overview, setOverview] = useState<any>({
+    analytics: {},
+    exams: [],
+    sessions: [],
+    recent_alerts: [],
+    recheck_queue: [],
+  });
 
   const facultyUser: User = {
     id: String(authUser?.id || ''),
-    name: authUser ? `${authUser.first_name} ${authUser.last_name}`.trim() || authUser.username : 'Faculty',
+    name: authUser
+      ? `${authUser.first_name || ''} ${authUser.last_name || ''}`.trim() || authUser.username
+      : 'Faculty',
     email: authUser?.email || '',
-    role: 'faculty',
+    role: toAppRole(authUser?.role),
   };
 
   useEffect(() => {
-    const fetchData = async () => {
+    const load = async () => {
       setIsLoading(true);
       try {
-        const data = await examsAPI.getDashboardStats();
-
-        // Calculate a pseudo-delta for aesthetics (would be real if we had historical cache)
-        const trendSymbol = data.class_average > 75 ? <ArrowUpRight className="w-3 h-3" /> : <ArrowDownRight className="w-3 h-3" />;
-        const trendColor = data.class_average > 75 ? 'text-emerald-500' : 'text-amber-500';
-
-        setStats([
-          { label: 'Active Matrix', value: data.active_exams || 0, sub: 'Live Now', icon: MonitorPlay, color: 'text-indigo-600', bg: 'bg-indigo-50/50', border: 'border-indigo-100' },
-          { label: 'Enrolled Talent', value: data.total_students || 0, sub: 'Total Students', icon: Users, color: 'text-blue-600', bg: 'bg-blue-50/50', border: 'border-blue-100' },
-          { label: 'Pending Reviews', value: data.pending_reviews || 0, sub: 'Urgent Action', icon: AlertCircle, color: data.pending_reviews > 0 ? 'text-red-600' : 'text-slate-400', bg: data.pending_reviews > 0 ? 'bg-red-50/50' : 'bg-slate-50/50', border: data.pending_reviews > 0 ? 'border-red-100' : 'border-slate-100' },
-          { label: 'Academic Index', value: `${data.class_average || 0}%`, sub: trendSymbol, icon: TrendingUp, color: 'text-emerald-600', bg: 'bg-emerald-50/50', border: 'border-emerald-100', trendColor },
+        const [dRes, oRes] = await Promise.allSettled([
+          examsAPI.getDashboardStats(),
+          proctoringAPI.getFacultyOverview(),
         ]);
-
-        setPerformanceTrend(data.performance_trend || []);
-
-        setUpcomingExams(
-          (data.upcoming_exams || []).map((ex: any) => ({
-            id: ex.id,
-            title: ex.title,
-            time: `${new Date(ex.start_time).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`,
-            status: new Date(ex.start_time) > new Date() ? 'Scheduled' : 'In Progress',
-            students: ex.enrolled_count || 0,
-            date: new Date(ex.start_time).toLocaleDateString('en-US', { month: 'short', day: 'numeric' }),
-            questionCount: ex.question_count || 0,
-          }))
-        );
-
-        setSubmissions(
-          (data.recent_submissions || []).map((sub: any) => ({
-            id: sub.id,
-            examId: sub.exam,
-            name: sub.student_name || 'Student',
-            exam: sub.exam_title || 'Exam',
-            score: sub.percentage != null ? `${sub.percentage}%` : '--',
-            status: sub.status === 'submitted' ? 'Pending' : sub.status === 'completed' ? 'Finalized' : sub.status,
-            date: sub.submitted_at ? new Date(sub.submitted_at).toLocaleDateString(undefined, { month: 'short', day: 'numeric' }) : '—',
-          }))
-        );
-      } catch (err) {
-        console.error('Failed to load faculty dashboard:', err);
+        if (dRes.status === 'fulfilled' && dRes.value) setDashStats(dRes.value);
+        if (oRes.status === 'fulfilled' && oRes.value) setOverview(oRes.value);
       } finally {
         setIsLoading(false);
       }
     };
-    fetchData();
+    load();
   }, []);
+
+  const derived = useMemo(() => {
+    const sessions: any[] = Array.isArray(overview.sessions) ? overview.sessions : [];
+    const alerts: any[] = Array.isArray(overview.recent_alerts) ? overview.recent_alerts : [];
+    const exams: any[] = Array.isArray(overview.exams) ? overview.exams : [];
+    const upcoming: any[] = Array.isArray(dashStats.upcoming_exams) ? dashStats.upcoming_exams : [];
+
+    // Camera counts from real dual-cam sessions (2 cameras per monitored student session)
+    const totalCameras = sessions.length * 2;
+    const onlineCameras = sessions.reduce(
+      (sum, s) =>
+        sum + (s.laptop_camera_connected ? 1 : 0) + (s.mobile_camera_connected ? 1 : 0),
+      0
+    );
+    const offlineCameras = Math.max(0, totalCameras - onlineCameras);
+    const cameraPct =
+      totalCameras > 0 ? Math.round((onlineCameras / totalCameras) * 1000) / 10 : 0;
+
+    // Alert review breakdown from real recorded alerts
+    const pendingAlerts = alerts.filter((a) => a.review_decision === 'pending' || !a.review_decision);
+    const highPending = pendingAlerts.filter((a) => a.severity === 'high').length;
+    const medPending = pendingAlerts.filter((a) => a.severity === 'medium').length;
+    const handledAlerts = Math.max(0, alerts.length - pendingAlerts.length);
+    const handledPct =
+      alerts.length > 0 ? Math.round((handledAlerts / alerts.length) * 1000) / 10 : 0;
+
+    // Active vs scheduled exam counts
+    const activeExamCount = Number(
+      overview.analytics?.active_examinations ?? dashStats.active_exams ?? 0
+    );
+    const totalExamCount = Math.max(exams.length, upcoming.length, activeExamCount);
+    const scheduledCount = Math.max(0, totalExamCount - activeExamCount);
+
+    // Site/Exam status rows
+    const sourceExams = exams.length > 0 ? exams : upcoming;
+    const examRows = sourceExams.slice(0, 5).map((ex: any) => {
+      const exSessions = sessions.filter(
+        (s) => String(s.exam_id ?? s.exam) === String(ex.id) || s.exam_title === ex.title
+      );
+      const exTotalCams = exSessions.length * 2;
+      const exOnlineCams = exSessions.reduce(
+        (sum, s) =>
+          sum + (s.laptop_camera_connected ? 1 : 0) + (s.mobile_camera_connected ? 1 : 0),
+        0
+      );
+      const exAlerts = pendingAlerts.filter(
+        (a) => String(a.exam_id ?? '') === String(ex.id) || a.exam_title === ex.title
+      ).length;
+      const isLive = exSessions.some((s) => s.status === 'active' || s.status === 'resumed');
+      const isPaused = !isLive && exSessions.some((s) => s.is_paused && s.status !== 'terminated');
+      return {
+        id: ex.id,
+        title: ex.title || 'Untitled exam',
+        camsOnline: exOnlineCams,
+        camsTotal: exTotalCams,
+        status: isLive ? 'Live' : isPaused ? 'Paused' : ex.status === 'published' ? 'Scheduled' : ex.status || 'Draft',
+        openAlerts: exAlerts,
+      };
+    });
+
+    return {
+      sessions,
+      alerts,
+      pendingAlerts,
+      highPending,
+      medPending,
+      handledAlerts,
+      handledPct,
+      totalCameras,
+      onlineCameras,
+      offlineCameras,
+      cameraPct,
+      activeExamCount,
+      scheduledCount,
+      examRows,
+      avgScore: Number(dashStats.class_average || 0),
+    };
+  }, [overview, dashStats]);
+
+  const handleExportReport = () => {
+    const payload = {
+      exported_at: new Date().toISOString(),
+      analytics: overview.analytics || {},
+      dashboard_stats: dashStats,
+      sessions_count: derived.sessions.length,
+      open_alerts: derived.pendingAlerts.length,
+    };
+    const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `quantumguard-overview-${new Date().toISOString().slice(0, 10)}.json`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
 
   if (isLoading) {
     return (
-      <DashboardLayout currentUser={facultyUser} onNavigate={onNavigate} currentPath="/faculty-dashboard">
-        <div className="flex flex-col items-center justify-center min-h-[60vh]">
-            <div className="relative">
-                <Loader2 className="w-16 h-16 text-indigo-600 animate-spin" />
-                <div className="absolute inset-0 flex items-center justify-center">
-                    <div className="w-2 h-2 bg-indigo-600 rounded-full animate-pulse"></div>
-                </div>
-            </div>
-            <p className="mt-6 text-slate-400 font-black uppercase tracking-[0.3em] text-xs">Accessing Command Center...</p>
-        </div>
+      <DashboardLayout currentUser={facultyUser} currentPath="/faculty-dashboard" onNavigate={onNavigate}>
+        <PageSkeleton />
       </DashboardLayout>
     );
   }
 
+  const feedCards = derived.sessions.slice(0, 3);
+  const priorityAlerts = (derived.pendingAlerts.length > 0 ? derived.pendingAlerts : derived.alerts).slice(0, 3);
+
   return (
-    <DashboardLayout currentUser={facultyUser} onNavigate={onNavigate} currentPath="/faculty-dashboard">
-      <div className="max-w-[1600px] mx-auto pb-24 animate-slide-up px-4 md:px-0">
-
-        {/* Premium Header Container */}
-        <div className="flex flex-col md:flex-row md:items-end justify-between gap-8 mb-12">
-            <div className="space-y-1">
-                <div className="flex items-center gap-3 mb-2">
-                    <div className="w-10 h-10 bg-indigo-900 rounded-2xl flex items-center justify-center shadow-lg shadow-indigo-100">
-                        <LayoutDashboard className="w-5 h-5 text-indigo-300" />
-                    </div>
-                    <div>
-                        <span className="text-[10px] font-black uppercase tracking-[0.2em] text-indigo-500">System Overview</span>
-                        <h1 className="text-3xl font-black text-slate-900 tracking-tight">Mission Control</h1>
-                    </div>
-                </div>
-                <h2 className="text-xl font-bold text-slate-500">Welcome back, <span className="text-slate-900">{facultyUser.name}</span></h2>
-            </div>
-            
-            <div className="flex flex-wrap gap-3">
-                <button 
-                    onClick={() => onNavigate('/faculty-exams/create')}
-                    className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-[1.5rem] text-xs font-black uppercase tracking-widest shadow-2xl shadow-indigo-100 hover:bg-slate-800 hover:-translate-y-1 transition-all active:scale-95"
-                >
-                    <Plus className="w-5 h-5" />
-                    Ignite Assessment
-                </button>
-                <button className="flex items-center gap-3 px-8 py-4 bg-white border border-slate-200 rounded-[1.5rem] text-xs font-black uppercase tracking-widest text-slate-600 hover:bg-slate-50 transition-all shadow-sm">
-                    <Database className="w-5 h-5 text-indigo-600" />
-                    Export Telemetry
-                </button>
-            </div>
+    <DashboardLayout currentUser={facultyUser} currentPath="/faculty-dashboard" onNavigate={onNavigate}>
+      <div className="flex flex-col gap-5 pb-8">
+        {/* Image-3 Header row: title + 1-line summary + 2 right actions */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="min-w-0">
+            <h1 className="font-display text-[32px] font-medium text-qg-ink tracking-tight leading-tight">
+              Overview
+            </h1>
+            <p className="text-[13px] text-qg-muted mt-0.5">
+              {derived.activeExamCount} active {derived.activeExamCount === 1 ? 'exam' : 'exams'} ·{' '}
+              {derived.pendingAlerts.length} {derived.pendingAlerts.length === 1 ? 'alert needs' : 'alerts need'} review
+            </p>
+          </div>
+          <div className="flex items-center gap-2.5 shrink-0">
+            <Button
+              variant="secondary"
+              size="sm"
+              className="h-9"
+              leftIcon={<Download className="w-3.5 h-3.5" />}
+              onClick={handleExportReport}
+            >
+              Export report
+            </Button>
+            <Button
+              variant="accent"
+              size="sm"
+              className="h-9"
+              leftIcon={<MonitorPlay className="w-3.5 h-3.5" />}
+              onClick={() => onNavigate('/ai-proctoring')}
+            >
+              Open monitoring
+            </Button>
+          </div>
         </div>
 
-        {/* KPI Grid - Pro Max Design */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 mb-12">
-            {stats.map((stat, i) => (
-                <div key={i} className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm hover:shadow-xl hover:shadow-indigo-50 transition-all duration-500 group relative overflow-hidden">
-                    <div className="absolute top-0 right-0 w-24 h-24 bg-slate-50 rounded-full translate-x-1/2 -translate-y-1/2 group-hover:bg-indigo-50 transition-colors"></div>
-                    
-                    <div className="relative z-10">
-                        <div className={`p-4 rounded-2xl ${stat.bg} ${stat.color} ${stat.border} border w-fit mb-6 shadow-sm`}>
-                            <stat.icon className="w-6 h-6" />
-                        </div>
-                        
-                        <div className="flex items-baseline gap-3 mb-2">
-                            <h3 className="text-4xl font-black text-slate-900 tracking-tighter">
-                                {stat.value}
-                            </h3>
-                            {stat.trendColor && (
-                                <div className={`flex items-center gap-0.5 font-black text-xs ${stat.trendColor}`}>
-                                    {stat.sub}
-                                </div>
-                            )}
-                        </div>
-                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">{stat.label}</p>
-                        {!stat.trendColor && <div className="text-[10px] font-bold text-slate-400 mt-1">{stat.sub}</div>}
-                    </div>
-                </div>
-            ))}
+        {/* Image-3 4 KPI cards with bottom footer strips */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <KpiFooterCard
+            icon={ShieldCheck}
+            tone="sky"
+            value={derived.activeExamCount}
+            label="Active exams"
+            onClick={() => onNavigate('/faculty-exams')}
+            footerLeft={
+              <>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-qg-mint" />
+                  {derived.activeExamCount} Live
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-qg-sky" />
+                  {derived.scheduledCount} Scheduled
+                </span>
+              </>
+            }
+          />
+          <KpiFooterCard
+            icon={Camera}
+            tone="amber"
+            value={derived.totalCameras > 0 ? `${derived.onlineCameras} / ${derived.totalCameras}` : '0'}
+            label="Cameras online"
+            onClick={() => onNavigate('/ai-proctoring')}
+            footerLeft={
+              <span className="inline-flex items-center gap-1">
+                <span className="w-1.5 h-1.5 rounded-full bg-qg-amber" />
+                {derived.offlineCameras} Offline
+              </span>
+            }
+            footerRight={
+              <span className="text-qg-lavender-ink font-medium inline-flex items-center gap-0.5">
+                View <ArrowRight className="w-3 h-3" />
+              </span>
+            }
+          />
+          <KpiFooterCard
+            icon={Bell}
+            tone="lavender"
+            value={derived.pendingAlerts.length}
+            label="Alerts awaiting review"
+            onClick={() => onNavigate('/ai-proctoring')}
+            footerLeft={
+              <>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-qg-peach" />
+                  {derived.highPending} High
+                </span>
+                <span className="inline-flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-qg-amber" />
+                  {derived.medPending} Medium
+                </span>
+              </>
+            }
+          />
+          <KpiFooterCard
+            icon={TrendingUp}
+            tone="mint"
+            value={derived.avgScore > 0 ? `${Math.round(derived.avgScore)}%` : '—'}
+            label="Average score"
+            onClick={() => onNavigate('/faculty-analytics')}
+            footerLeft={<span>{Number(dashStats.total_students || 0)} enrolled students</span>}
+            footerRight={<span>Live</span>}
+          />
         </div>
 
-        {/* Dynamic Analytics & Live Feed Section */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 mb-12">
+        {/* Hero Row (8 / 4): Live camera feeds + Priority alerts */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <ShellCard
+            className="lg:col-span-8"
+            title="Live camera feeds"
+            action={
+              <button
+                type="button"
+                onClick={() => onNavigate('/ai-proctoring')}
+                aria-label="Open all live feeds"
+                className="w-7 h-7 rounded-lg inline-flex items-center justify-center text-qg-muted hover:bg-qg-mutedSurface hover:text-qg-ink cursor-pointer"
+              >
+                <MoreHorizontal className="w-4 h-4" />
+              </button>
+            }
+          >
+            {feedCards.length === 0 ? (
+              <EmptyState
+                icon={Camera}
+                title="No active camera sessions"
+                description="Live laptop and mobile camera streams appear here when students enter a proctored exam."
+                compact
+                action={
+                  <Button variant="secondary" size="sm" onClick={() => onNavigate('/faculty-exams/create')}>
+                    Create exam
+                  </Button>
+                }
+              />
+            ) : (
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
+                {feedCards.map((s: any, idx: number) => {
+                  const tone = CAP_TONES[idx % CAP_TONES.length];
+                  const frameSrc = s.mobile_frame || s.laptop_frame;
+                  const isLive = s.mobile_preview_type === 'live' || s.laptop_preview_type === 'live';
+                  const tel = s.mobile_frame ? s.mobile_telemetry : s.laptop_telemetry;
+                  const isBlocked = s.status === 'terminated' || s.is_blocked;
+                  const statusLabel = isBlocked
+                    ? 'Session blocked'
+                    : s.is_paused
+                      ? 'Paused for review'
+                      : (s.warning_count || 0) > 0
+                        ? `${s.warning_count} warning${s.warning_count === 1 ? '' : 's'}`
+                        : 'Normal activity';
+                  const statusCls = isBlocked
+                    ? 'text-qg-peach-ink'
+                    : s.is_paused || (s.warning_count || 0) > 0
+                      ? 'text-qg-amber-ink'
+                      : 'text-qg-ink';
 
-            {/* Performance Continuum (8 column) */}
-            <div className="lg:col-span-8 space-y-8">
-                
-                {/* Real Performance Chart */}
-                <div className="bg-white rounded-[2.5rem] border border-slate-100 p-10 shadow-sm relative overflow-hidden">
-                    <div className="flex justify-between items-center mb-10">
-                        <div className="flex items-center gap-3">
-                            <div className="p-3 bg-emerald-50 rounded-2xl border border-emerald-100">
-                                <Activity className="w-5 h-5 text-emerald-600" />
-                            </div>
-                            <div>
-                                <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Academic Momentum</h2>
-                                <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">Aggregate Performance over 15 Standard Days</p>
-                            </div>
-                        </div>
-                        <div className="flex bg-slate-50 p-1 rounded-xl border border-slate-100">
-                             <span className="px-4 py-1.5 bg-white rounded-lg text-[10px] font-black text-slate-900 shadow-sm uppercase tracking-widest">Average</span>
-                             <span className="px-4 py-1.5 rounded-lg text-[10px] font-black text-slate-400 uppercase tracking-widest">Density</span>
-                        </div>
-                    </div>
-
-                    <div className="h-[300px] w-full">
-                        <DynamicPerformanceChart data={performanceTrend} />
-                    </div>
-                </div>
-
-                {/* Submissions Matrix */}
-                <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
-                    <div className="p-8 border-b border-slate-50 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-6">
-                        <div className="flex items-center gap-3">
-                             <div className="p-3 bg-indigo-50 rounded-2xl border border-indigo-100">
-                                 <Users className="w-5 h-5 text-indigo-600" />
-                             </div>
-                             <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Recent Submissions</h2>
-                        </div>
-                        <div className="flex items-center gap-3 w-full sm:w-auto">
-                            <div className="relative flex-1">
-                                <Search className="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" />
-                                <input
-                                    type="text"
-                                    placeholder="Filter by name..."
-                                    className="w-full pl-12 pr-4 py-3 bg-slate-50 border border-slate-100 rounded-[1.2rem] text-xs font-bold outline-none focus:border-indigo-400 transition-all"
-                                />
-                            </div>
-                            <button className="p-3 bg-slate-50 border border-slate-100 rounded-[1.2rem] text-slate-400 hover:text-indigo-600 transition-all">
-                                <Filter className="w-5 h-5" />
-                            </button>
-                        </div>
-                    </div>
-
-                    {submissions.length > 0 ? (
-                      <div className="overflow-x-auto">
-                          <table className="w-full text-left border-collapse">
-                              <thead>
-                                  <tr className="bg-slate-50/50 border-b border-slate-50 text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">
-                                      <th className="px-8 py-5">Academic Record</th>
-                                      <th className="px-8 py-5">Assessment</th>
-                                      <th className="px-8 py-5">Metric</th>
-                                      <th className="px-8 py-5">Status</th>
-                                      <th className="px-8 py-5 text-right">Verification</th>
-                                  </tr>
-                              </thead>
-                              <tbody className="divide-y divide-slate-50">
-                                  {submissions.map((sub: any, i: number) => (
-                                      <tr key={sub.id} className="hover:bg-indigo-50/30 transition-all cursor-default group">
-                                          <td className="px-8 py-6">
-                                               <div className="flex items-center gap-3">
-                                                   <div className="w-10 h-10 rounded-xl bg-slate-100 flex items-center justify-center font-black text-slate-400 text-[10px]">
-                                                       {sub.name.charAt(0)}
-                                                   </div>
-                                                   <span className="text-sm font-black text-slate-900">{sub.name}</span>
-                                               </div>
-                                          </td>
-                                          <td className="px-8 py-6 text-sm font-bold text-slate-500 italic max-w-[200px] truncate">{sub.exam}</td>
-                                          <td className="px-8 py-6">
-                                               <span className="text-sm font-black text-indigo-600">{sub.score}</span>
-                                          </td>
-                                          <td className="px-8 py-6">
-                                              <span className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-xl text-[9px] font-black uppercase tracking-widest
-                                                  ${sub.status === 'Finalized' ? 'bg-emerald-50 text-emerald-700 border border-emerald-100' :
-                                                    sub.status === 'Flagged' ? 'bg-red-50 text-red-700 border border-red-100' :
-                                                    'bg-amber-50 text-amber-700 border border-amber-100'}
-                                              `}>
-                                                  {sub.status === 'Finalized' && <CheckCircle className="w-3 h-3" />}
-                                                  {sub.status === 'Flagged' && <AlertCircle className="w-3 h-3" />}
-                                                  {sub.status}
-                                              </span>
-                                          </td>
-                                          <td className="px-8 py-6 text-right">
-                                              <button
-                                                onClick={() => sub.examId ? onNavigate(`/exam-analytics?id=${sub.examId}`) : onNavigate('/faculty-exams')}
-                                                className="px-6 py-2.5 bg-white border border-slate-200 rounded-xl text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-slate-900 hover:text-white hover:border-slate-900 transition-all shadow-sm"
-                                              >
-                                                  Review
-                                              </button>
-                                          </td>
-                                      </tr>
-                                  ))}
-                              </tbody>
-                          </table>
-                      </div>
-                    ) : (
-                      <div className="p-20 text-center text-slate-400">
-                        <p className="text-xs font-black uppercase tracking-widest">Awaiting Initial Data Ingress...</p>
-                      </div>
-                    )}
-                </div>
-            </div>
-
-            {/* Live Feed (4 column) */}
-            <div className="lg:col-span-4 space-y-8">
-                
-                {/* Upcoming Assessments */}
-                <div className="bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-sm">
-                    <div className="flex items-center justify-between mb-8">
-                        <div className="flex items-center gap-3">
-                            <div className="p-3 bg-amber-50 rounded-2xl border border-amber-100">
-                                <MonitorPlay className="w-5 h-5 text-amber-600" />
-                            </div>
-                            <h2 className="text-xl font-black text-slate-900 uppercase tracking-tight">Active Matrix</h2>
-                        </div>
-                        <button onClick={() => onNavigate('/faculty-exams')} className="text-[10px] font-black text-indigo-600 hover:underline uppercase tracking-widest">
-                            Global List
-                        </button>
-                    </div>
-
-                    <div className="space-y-4">
-                        {upcomingExams.length > 0 ? (
-                            upcomingExams.map((exam: any) => (
-                                <div key={exam.id} className="p-5 rounded-[2rem] border border-slate-50 bg-slate-50/30 hover:border-indigo-100 hover:bg-indigo-50/50 transition-all group overflow-hidden relative">
-                                    <div className="absolute top-0 right-0 w-16 h-16 bg-white rounded-full translate-x-1/2 -translate-y-1/2 opacity-0 group-hover:opacity-100 transition-opacity"></div>
-                                    <div className="flex justify-between items-start mb-4">
-                                        <span className={`px-3 py-1 rounded-full text-[9px] font-black uppercase tracking-widest border
-                                            ${exam.status === 'In Progress' ? 'bg-emerald-50 text-emerald-700 border-emerald-100 animate-pulse' : 'bg-slate-900 text-white border-slate-900'}
-                                        `}>
-                                            {exam.status}
-                                        </span>
-                                        <span className="text-[10px] font-black text-slate-400 uppercase tracking-widest">{exam.date}</span>
-                                    </div>
-
-                                    <h3 className="font-black text-slate-900 mb-2 truncate uppercase tracking-tight">{exam.title}</h3>
-                                    
-                                    <div className="flex items-center gap-4 mb-6">
-                                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                                            <Clock className="w-3.5 h-3.5 text-indigo-600" /> {exam.time}
-                                        </div>
-                                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-slate-500 uppercase tracking-widest">
-                                            <Users className="w-3.5 h-3.5 text-indigo-600" /> {exam.students}
-                                        </div>
-                                    </div>
-
-                                    <button
-                                        onClick={() => onNavigate('/live-monitoring')}
-                                        className="w-full flex items-center justify-center gap-2 py-4 bg-white border border-slate-200 rounded-[1.2rem] text-[10px] font-black uppercase tracking-widest text-slate-600 hover:bg-indigo-600 hover:text-white hover:border-indigo-600 transition-all shadow-sm"
-                                    >
-                                        Access Module <ChevronRight className="w-4 h-4" />
-                                    </button>
-                                </div>
-                            ))
-                        ) : (
-                            <div className="text-center py-10">
-                                <p className="text-xs font-black text-slate-300 uppercase tracking-widest">Empty Workspace</p>
-                            </div>
-                        )}
-                    </div>
-                </div>
-
-                {/* System Integrity Notification */}
-                <div className="bg-gradient-to-br from-indigo-900 to-slate-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden group shadow-2xl shadow-indigo-100">
-                    <div className="absolute top-0 right-0 w-32 h-32 bg-white/5 rounded-full -translate-y-1/2 translate-x-1/2 blur-2xl"></div>
-                    <div className="flex items-center gap-4 mb-6">
-                        <div className="p-3 bg-white/10 backdrop-blur-xl rounded-2xl border border-white/10">
-                            <ShieldCheck className="w-6 h-6 text-indigo-300" />
-                        </div>
-                        <div>
-                            <h4 className="font-black text-sm uppercase tracking-tight">Integrity Shield</h4>
-                            <p className="text-[10px] text-indigo-300 font-bold uppercase tracking-widest">Operational Status: Optimal</p>
-                        </div>
-                    </div>
-                    <p className="text-xs text-slate-400 font-medium leading-relaxed mb-6">
-                        AI Proctoring core is fully synchronized. Real-time telemetry is currently monitoring <span className="text-white font-bold">{stats[0]?.value ?? 0} active {(stats[0]?.value ?? 0) === 1 ? 'exam' : 'exams'}</span> across the platform.
-                    </p>
+                  return (
                     <button
+                      key={s.id}
+                      type="button"
                       onClick={() => onNavigate('/ai-proctoring')}
-                      className="flex items-center gap-2 text-[10px] font-black uppercase tracking-widest text-indigo-300 hover:text-white transition-colors group"
+                      className="text-left rounded-tile border border-qg-line overflow-hidden bg-qg-surface hover:border-qg-line-strong transition-colors flex flex-col cursor-pointer"
                     >
-                        System Health <ChevronRight className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+                      <div className={`px-3 py-1.5 text-center text-[11px] font-semibold tracking-wide ${tone.cap}`}>
+                        CAM-{String(s.id).padStart(2, '0')}
+                      </div>
+                      <div className="relative aspect-[4/3] bg-slate-900 overflow-hidden">
+                        <AuthImage
+                          src={frameSrc}
+                          alt={`${s.student_name} live camera`}
+                          className="w-full h-full object-contain"
+                          fallback={
+                            <div className="w-full h-full flex flex-col items-center justify-center text-slate-400 text-[11px] gap-1">
+                              <Camera className="w-5 h-5 opacity-50" />
+                              <span>No frame yet</span>
+                            </div>
+                          }
+                        />
+                        {isLive && tel && (
+                          <DetectionOverlayCanvas
+                            detections={tel.detections}
+                            frameWidth={tel.frame_w}
+                            frameHeight={tel.frame_h}
+                            fit="contain"
+                            compact
+                            laptopCount={Number(tel.laptop_count ?? 0)}
+                            personCount={Number(tel.person_count ?? 0)}
+                          />
+                        )}
+                      </div>
+                      <div className="p-3 space-y-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className={`text-[13px] font-semibold truncate ${statusCls}`}>
+                            {statusLabel}
+                          </span>
+                          <span
+                            className={`inline-flex items-center gap-1 text-[10.5px] font-semibold shrink-0 ${
+                              isLive ? 'text-qg-mint-ink' : 'text-qg-muted'
+                            }`}
+                          >
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                isLive ? 'bg-qg-mint animate-pulse' : 'bg-qg-faint'
+                              }`}
+                            />
+                            {isLive ? 'LIVE' : 'SNAP'}
+                          </span>
+                        </div>
+                        <p className="text-[11.5px] text-qg-muted truncate">
+                          {s.student_name} · {s.exam_title}
+                        </p>
+                      </div>
                     </button>
+                  );
+                })}
+              </div>
+            )}
+          </ShellCard>
+
+          <ShellCard
+            className="lg:col-span-4"
+            title="Priority alerts"
+            action={
+              <button
+                type="button"
+                onClick={() => onNavigate('/ai-proctoring')}
+                aria-label="Open alert queue"
+                className="w-7 h-7 rounded-lg inline-flex items-center justify-center text-qg-muted hover:bg-qg-mutedSurface hover:text-qg-ink cursor-pointer"
+              >
+                <MoreHorizontal className="w-4 h-4" />
+              </button>
+            }
+          >
+            {priorityAlerts.length === 0 ? (
+              <EmptyState
+                icon={ShieldCheck}
+                title="No alerts"
+                description="Proctoring flags will appear here in real time."
+                compact
+              />
+            ) : (
+              <div className="flex flex-col gap-3">
+                {priorityAlerts.map((a: any) => {
+                  const sevTone =
+                    a.severity === 'high' ? 'peach' : a.severity === 'medium' ? 'lavender' : 'amber';
+                  return (
+                    <button
+                      key={a.id}
+                      type="button"
+                      onClick={() => onNavigate('/ai-proctoring')}
+                      className="text-left p-2.5 rounded-tile border border-qg-line hover:border-qg-line-strong hover:bg-qg-mutedSurface/40 transition-colors flex gap-3 items-start cursor-pointer"
+                    >
+                      <div className="w-16 h-16 rounded-lg overflow-hidden bg-slate-900 border border-qg-line shrink-0">
+                        <AuthImage
+                          src={a.evidence_url}
+                          alt={a.violation_type_display || 'Alert'}
+                          className="w-full h-full object-cover"
+                          fallback={
+                            <div className="w-full h-full flex items-center justify-center text-slate-400">
+                              <AlertTriangle className="w-4 h-4" />
+                            </div>
+                          }
+                        />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <p className="text-[13px] font-semibold text-qg-ink truncate">
+                          {a.violation_type_display || 'Proctoring alert'}
+                        </p>
+                        <p className="text-[11.5px] text-qg-muted truncate mt-0.5">
+                          {a.student_name} · {a.camera_source || 'cam'}
+                        </p>
+                        <div className="flex items-center justify-between gap-2 mt-2">
+                          <StatusBadge tone={sevTone}>
+                            {a.severity ? a.severity.charAt(0).toUpperCase() + a.severity.slice(1) : 'Flag'}
+                          </StatusBadge>
+                          <span className="text-[11.5px] font-medium text-qg-lavender-ink inline-flex items-center gap-0.5 shrink-0">
+                            Review <ArrowRight className="w-3 h-3" />
+                          </span>
+                        </div>
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </ShellCard>
+        </div>
+
+        {/* Image-3 Bottom 3-column row (3 / 5 / 4): AI review summary + Exam status + Camera health */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 items-stretch">
+          <ShellCard className="lg:col-span-3" title="AI review summary">
+            <div className="flex flex-col justify-between h-full gap-4">
+              <div>
+                <div className="flex items-baseline gap-2">
+                  <span className="font-display text-2xl font-semibold text-qg-ink tabular-nums">
+                    {derived.alerts.length > 0 ? `${derived.handledPct}%` : '—'}
+                  </span>
+                  <span className="text-xs text-qg-muted">Alerts reviewed</span>
                 </div>
+                <div className="w-full h-6 rounded-[8px] overflow-hidden bg-qg-mutedSurface flex gap-[2px] mt-3 p-[2px] border border-qg-line">
+                  {derived.handledAlerts > 0 && (
+                    <div
+                      className="h-full rounded-[6px] bg-qg-lavender"
+                      style={{ width: `${derived.handledPct}%` }}
+                    />
+                  )}
+                  {derived.pendingAlerts.length > 0 && (
+                    <div
+                      className="h-full rounded-[6px] bg-qg-amber flex-1"
+                    />
+                  )}
+                </div>
+                <div className="space-y-2 mt-3.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-qg-secondary">
+                      <span className="w-2 h-2 rounded-[3px] bg-qg-lavender" />
+                      Reviewed
+                    </span>
+                    <span className="font-medium text-qg-ink tabular-nums">{derived.handledAlerts}</span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-qg-secondary">
+                      <span className="w-2 h-2 rounded-[3px] bg-qg-amber" />
+                      Pending review
+                    </span>
+                    <span className="font-medium text-qg-ink tabular-nums">
+                      {derived.pendingAlerts.length}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 pt-3 border-t border-qg-line">
+                <div className="flex items-center gap-2">
+                  <span className="w-8 h-8 rounded-full bg-qg-lavender-tint text-qg-lavender-ink flex items-center justify-center shrink-0">
+                    <CheckCircle2 className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-qg-ink tabular-nums leading-none">
+                      {derived.handledAlerts}
+                    </p>
+                    <p className="text-[11px] text-qg-muted mt-0.5">Handled</p>
+                  </div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <span className="w-8 h-8 rounded-full bg-qg-amber-tint text-qg-amber-ink flex items-center justify-center shrink-0">
+                    <Hourglass className="w-4 h-4" />
+                  </span>
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold text-qg-ink tabular-nums leading-none">
+                      {derived.pendingAlerts.length}
+                    </p>
+                    <p className="text-[11px] text-qg-muted mt-0.5">Waiting</p>
+                  </div>
+                </div>
+              </div>
             </div>
+          </ShellCard>
+
+          <ShellCard className="lg:col-span-5" title="Exam status">
+            {derived.examRows.length === 0 ? (
+              <EmptyState
+                icon={MonitorPlay}
+                title="No exams created yet"
+                description="Create an exam to track live cameras and alerts."
+                compact
+              />
+            ) : (
+              <div className="overflow-x-auto -mx-5">
+                <table className="w-full text-left border-collapse">
+                  <thead>
+                    <tr className="border-b border-qg-line text-[11.5px] font-medium text-qg-muted">
+                      <th className="pl-5 pr-3 pb-2.5">Exam</th>
+                      <th className="px-3 pb-2.5">Cameras</th>
+                      <th className="px-3 pb-2.5">Status</th>
+                      <th className="pl-3 pr-5 pb-2.5 text-right">Alerts</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-qg-line text-[13px]">
+                    {derived.examRows.map((row, i) => (
+                      <tr
+                        key={row.id}
+                        onClick={() => onNavigate(`/exam-analytics?id=${row.id}`)}
+                        className="hover:bg-qg-mutedSurface/45 cursor-pointer transition-colors"
+                      >
+                        <td className="pl-5 pr-3 py-3 min-w-[160px]">
+                          <div className="flex items-center gap-2.5">
+                            <span
+                              className={`w-6 h-6 rounded-md border text-[11px] font-semibold inline-flex items-center justify-center shrink-0 tabular-nums ${
+                                SITE_BADGE_TONES[i % SITE_BADGE_TONES.length]
+                              }`}
+                            >
+                              {String(i + 1).padStart(2, '0')}
+                            </span>
+                            <span className="font-medium text-qg-ink truncate max-w-[180px]">
+                              {row.title}
+                            </span>
+                          </div>
+                        </td>
+                        <td className="px-3 py-3 text-qg-secondary tabular-nums whitespace-nowrap">
+                          {row.camsOnline} / {row.camsTotal}
+                        </td>
+                        <td className="px-3 py-3 whitespace-nowrap">
+                          <span className="inline-flex items-center gap-1.5 text-xs font-medium text-qg-secondary">
+                            <span
+                              className={`w-1.5 h-1.5 rounded-full ${
+                                row.status === 'Live'
+                                  ? 'bg-qg-mint'
+                                  : row.status === 'Paused'
+                                    ? 'bg-qg-amber'
+                                    : 'bg-qg-sky'
+                              }`}
+                            />
+                            {row.status}
+                          </span>
+                        </td>
+                        <td className="pl-3 pr-5 py-3 text-right font-medium text-qg-ink tabular-nums">
+                          {row.openAlerts}
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            )}
+          </ShellCard>
+
+          <ShellCard className="lg:col-span-4" title="Camera health">
+            <div className="flex flex-col justify-between h-full gap-4">
+              <div>
+                <div className="flex items-baseline gap-2">
+                  <span className="font-display text-2xl font-semibold text-qg-ink tabular-nums">
+                    {derived.totalCameras > 0 ? `${derived.cameraPct}%` : '—'}
+                  </span>
+                  <span className="text-xs text-qg-muted">Camera availability</span>
+                </div>
+                <div className="w-full h-6 rounded-[8px] overflow-hidden bg-qg-mutedSurface flex gap-[2px] mt-3 p-[2px] border border-qg-line">
+                  {derived.onlineCameras > 0 && (
+                    <div
+                      className="h-full rounded-[6px] bg-qg-lavender"
+                      style={{ width: `${derived.cameraPct}%` }}
+                    />
+                  )}
+                  {derived.offlineCameras > 0 && (
+                    <div className="h-full rounded-[6px] bg-qg-amber flex-1" />
+                  )}
+                </div>
+                <div className="space-y-2 mt-3.5 text-xs">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-qg-secondary">
+                      <span className="w-2 h-2 rounded-[3px] bg-qg-lavender" />
+                      Online
+                    </span>
+                    <span className="font-medium text-qg-ink tabular-nums">
+                      {derived.onlineCameras}
+                    </span>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-qg-secondary">
+                      <span className="w-2 h-2 rounded-[3px] bg-qg-amber" />
+                      Offline
+                    </span>
+                    <span className="font-medium text-qg-ink tabular-nums">
+                      {derived.offlineCameras}
+                    </span>
+                  </div>
+                </div>
+              </div>
+
+              <Button
+                variant="secondary"
+                size="md"
+                fullWidth
+                rightIcon={<ArrowRight className="w-3.5 h-3.5" />}
+                onClick={() => onNavigate('/ai-proctoring')}
+              >
+                {derived.offlineCameras > 0
+                  ? `Check ${derived.offlineCameras} offline ${derived.offlineCameras === 1 ? 'camera' : 'cameras'}`
+                  : 'Open camera monitor'}
+              </Button>
+            </div>
+          </ShellCard>
         </div>
       </div>
     </DashboardLayout>
   );
 };
-
-// Advanced Performance Chart implementation
-const DynamicPerformanceChart = ({ data }: { data: number[] }) => {
-    // Fill with zeroes if we don't have exactly 15 points
-    const fullData = [...(new Array(max(0, 15 - data.length)).fill(0)), ...data].slice(-15);
-    const width = 1000;
-    const height = 300;
-    const paddingX = 40;
-    const paddingY = 40;
-
-    const maxX = fullData.length - 1;
-    const minY = 0;
-    const maxY = 100;
-    const rangeY = maxY - minY;
-
-    const points = fullData.map((d, i) => {
-        const x = paddingX + (i / maxX) * (width - 2 * paddingX);
-        const y = height - paddingY - ((d - minY) / rangeY) * (height - 2 * paddingY);
-        return { x, y, val: d };
-    });
-
-    const pathD = points.map((p, i) => `${i === 0 ? 'M' : 'L'} ${p.x},${p.y}`).join(' ');
-    const areaD = `${pathD} L ${points[points.length - 1].x},${height - paddingY} L ${points[0].x},${height - paddingY} Z`;
-
-    return (
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full overflow-visible">
-            <defs>
-                <linearGradient id="chartGlow" x1="0" x2="0" y1="0" y2="1">
-                    <stop offset="0%" stopColor="#4F46E5" stopOpacity="0.15" />
-                    <stop offset="100%" stopColor="#4F46E5" stopOpacity="0" />
-                </linearGradient>
-            </defs>
-            
-            {/* Grid Lines */}
-            {[0, 0.25, 0.5, 0.75, 1].map((p, i) => (
-                 <line 
-                    key={i} 
-                    x1={paddingX} 
-                    y1={paddingY + (p * (height - 2*paddingY))} 
-                    x2={width - paddingX} 
-                    y2={paddingY + (p * (height - 2*paddingY))} 
-                    stroke="#F8FAFC" 
-                    strokeWidth="2" 
-                />
-            ))}
-
-            {/* Path and Area */}
-            <path d={areaD} fill="url(#chartGlow)" />
-            <path d={pathD} fill="none" stroke="#4F46E5" strokeWidth="6" strokeLinecap="round" strokeLinejoin="round" className="drop-shadow-[0_8px_16px_rgba(79,70,229,0.3)]" />
-            
-            {/* Critical Interaction Layer */}
-            {points.map((p, i) => (
-                <g key={i} className="group cursor-pointer">
-                    <circle cx={p.x} cy={p.y} r="8" fill="white" stroke="#4F46E5" strokeWidth="4" className="opacity-0 group-hover:opacity-100 transition-all duration-300" />
-                    <foreignObject x={p.x - 30} y={p.y - 50} width="60" height="40" className="opacity-0 group-hover:opacity-100 transition-all duration-300 pointer-events-none scale-0 group-hover:scale-100 origin-bottom">
-                        <div className="bg-slate-900 text-white text-[10px] font-black py-2 rounded-xl text-center shadow-xl border border-white/10 uppercase tracking-tighter">
-                            {p.val}% Index
-                        </div>
-                    </foreignObject>
-                </g>
-            ))}
-        </svg>
-    );
-};
-
-const max = (a: number, b: number) => a > b ? a : b;

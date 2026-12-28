@@ -4,6 +4,7 @@ import { SecurityReportPanel } from '../components/Exam/SecurityReportPanel';
 import { PerformanceResultsView } from '../components/Quiz/PerformanceResultsView';
 import { Loader2, ShieldAlert, Clock, AlertTriangle } from 'lucide-react';
 import { useTranslation } from '../hooks/useTranslation';
+import { resolveApiUrl } from '../services/apiService';
 
 interface ExamResultsProps {
   onNavigate: (path: string) => void;
@@ -28,8 +29,7 @@ const toTitleCase = (value: string | undefined) => {
 
 const absoluteMediaUrl = (value?: string | null) => {
   if (!value) return undefined;
-  if (value.startsWith('http') || value.startsWith('data:')) return value;
-  return value.startsWith('/') ? value : `/${value}`;
+  return resolveApiUrl(value) || undefined;
 };
 
 const normalizeProctoring = (result: any) => {
@@ -189,7 +189,7 @@ export const ExamResultsScreen: React.FC<ExamResultsProps> = ({ onNavigate }) =>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 text-xs">
             <div className="rounded-xl bg-black/35 border border-white/10 p-3 flex items-center gap-2.5">
-              <Clock className="w-4 h-4 text-[#c3f53c] shrink-0" />
+              <Clock className="w-4 h-4 text-[#CED4B8] shrink-0" />
               <div>
                 <p className="text-[9px] font-mono uppercase text-slate-400">Started At</p>
                 <p className="font-mono font-bold text-white">{fmtDateTime(startedAtStr)}</p>

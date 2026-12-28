@@ -536,9 +536,9 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
   return (
     <div className={`space-y-5 font-sans ${compact ? '' : 'max-w-6xl mx-auto'}`}>
       {/* Top Toolbar */}
-      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#111217] text-white rounded-2xl px-5 py-3.5 border border-slate-800">
+      <div className="flex flex-wrap items-center justify-between gap-3 bg-[#1C1B1A] text-white rounded-2xl px-5 py-3.5 border border-slate-800">
         <div className="flex items-center gap-3">
-          <div className={`w-9 h-9 rounded-full bg-[#c3f53c] text-[#111217] flex items-center justify-center ${isSpeakingTTS || recState === 'recording' ? 'animate-pulse' : ''}`}>
+          <div className={`w-9 h-9 rounded-full bg-[#CED4B8] text-[#111217] flex items-center justify-center ${isSpeakingTTS || recState === 'recording' ? 'animate-pulse' : ''}`}>
             <Mic className="w-4 h-4" />
           </div>
           <div>
@@ -558,7 +558,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
             className="px-3 py-1.5 rounded-xl bg-white/10 hover:bg-white/15 text-[11px] font-bold flex items-center gap-1.5"
             title="Toggle AI Voice Output"
           >
-            {ttsEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#c3f53c]" /> : <VolumeX className="w-3.5 h-3.5 text-slate-400" />}
+            {ttsEnabled ? <Volume2 className="w-3.5 h-3.5 text-[#CED4B8]" /> : <VolumeX className="w-3.5 h-3.5 text-slate-400" />}
             {ttsEnabled ? 'Voice On' : 'Muted'}
           </button>
           <button
@@ -567,7 +567,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
               setStage('history');
             }}
             className={`px-3 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1.5 ${
-              stage === 'history' ? 'bg-[#c3f53c] text-[#111217]' : 'bg-white/10 hover:bg-white/15 text-white'
+              stage === 'history' ? 'bg-[#CED4B8] text-[#111217]' : 'bg-white/10 hover:bg-white/15 text-white'
             }`}
           >
             <History className="w-3.5 h-3.5" /> History
@@ -586,8 +586,8 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
       {stage === 'welcome' && (
         <div className="bg-white border border-slate-200 rounded-3xl p-7 md:p-10 text-center space-y-6">
           <div className="relative w-24 h-24 mx-auto">
-            <div className="absolute inset-0 rounded-full bg-[#c3f53c]/30 animate-ping" />
-            <div className="relative w-24 h-24 rounded-full bg-[#111217] text-[#c3f53c] flex items-center justify-center shadow-xl border-4 border-[#c3f53c]/40">
+            <div className="absolute inset-0 rounded-full bg-[#CED4B8]/30 animate-ping" />
+            <div className="relative w-24 h-24 rounded-full bg-[#1C1B1A] text-[#CED4B8] flex items-center justify-center shadow-xl border-4 border-[#224228]/40">
               <Sparkles className="w-10 h-10" />
             </div>
           </div>
@@ -612,7 +612,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
                 onClick={() => setDifficulty(lvl)}
                 className={`px-4 py-1.5 rounded-full text-[11px] font-black uppercase tracking-wider font-mono border ${
                   difficulty === lvl
-                    ? 'bg-slate-900 text-[#c3f53c] border-slate-900'
+                    ? 'bg-slate-900 text-[#CED4B8] border-slate-900'
                     : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'
                 }`}
               >
@@ -628,7 +628,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
                 handleSpeakTopic();
               }}
               disabled={listeningTopic}
-              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#c3f53c] hover:bg-[#d2f963] text-[#111217] font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-sm"
+              className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-[#CED4B8] hover:bg-[#BDC6A4] text-[#111217] font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2 shadow-sm"
             >
               {listeningTopic ? <Loader2 className="w-4 h-4 animate-spin" /> : <Mic className="w-4 h-4" />}
               {listeningTopic ? 'Listening for Topic...' : 'Speak Your Preferred Topic'}
@@ -637,7 +637,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
               onClick={() => setStage('topics')}
               className="w-full sm:w-auto px-7 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest flex items-center justify-center gap-2"
             >
-              <MessageSquare className="w-4 h-4 text-[#c3f53c]" />
+              <MessageSquare className="w-4 h-4 text-[#CED4B8]" />
               Select a Suggested Topic
             </button>
           </div>
@@ -673,7 +673,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
                 }}
                 className={`text-left p-4 rounded-2xl border transition-all hover:border-slate-900 hover:shadow-sm ${
                   selectedTopic?.id === topic.id
-                    ? 'bg-[#f4fae8] border-[#c3f53c]'
+                    ? 'bg-[#EDF1E8] border-[#224228]'
                     : 'bg-white border-slate-200'
                 }`}
               >
@@ -698,7 +698,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
               <button
                 disabled={!customTopicText.trim()}
                 onClick={() => chooseTopic(selectedTopic, customTopicText)}
-                className="px-6 py-2.5 rounded-xl bg-slate-900 text-[#c3f53c] text-xs font-black uppercase tracking-wider disabled:opacity-40"
+                className="px-6 py-2.5 rounded-xl bg-slate-900 text-[#CED4B8] text-xs font-black uppercase tracking-wider disabled:opacity-40"
               >
                 Start Custom Topic
               </button>
@@ -746,7 +746,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
             </label>
 
             {/* Live Waveform Visualizer */}
-            <div className="bg-[#111217] rounded-2xl p-6 flex flex-col items-center justify-center gap-4 border border-slate-800">
+            <div className="bg-[#1C1B1A] rounded-2xl p-6 flex flex-col items-center justify-center gap-4 border border-slate-800">
               <div className="flex items-center gap-2 text-xs font-mono">
                 <span className={`w-2.5 h-2.5 rounded-full ${
                   recState === 'recording' ? 'bg-red-500 animate-pulse' :
@@ -755,7 +755,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
                 <span className="text-white font-bold uppercase tracking-wider">
                   {recState === 'recording' ? 'Recording Live' : recState === 'paused' ? 'Paused' : 'Ready to Record'}
                 </span>
-                <span className="text-[#c3f53c] font-black ml-2 flex items-center gap-1">
+                <span className="text-[#CED4B8] font-black ml-2 flex items-center gap-1">
                   <Clock className="w-3.5 h-3.5" /> {formatTimer(durationSec)}
                 </span>
               </div>
@@ -765,7 +765,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
                   <div
                     key={i}
                     className={`w-1.5 rounded-full transition-all duration-100 ${
-                      recState === 'recording' ? 'bg-[#c3f53c]' : 'bg-slate-700'
+                      recState === 'recording' ? 'bg-[#CED4B8]' : 'bg-slate-700'
                     }`}
                     style={{ height: `${recState === 'recording' ? Math.max(8, (h / 100) * 52) : 8}px` }}
                   />
@@ -779,7 +779,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
                 <button
                   onClick={startRecording}
                   disabled={!consentGiven}
-                  className="px-6 py-3 rounded-xl bg-[#c3f53c] hover:bg-[#d2f963] text-[#111217] font-black text-xs uppercase tracking-widest disabled:opacity-40 flex items-center gap-2"
+                  className="px-6 py-3 rounded-xl bg-[#CED4B8] hover:bg-[#BDC6A4] text-[#111217] font-black text-xs uppercase tracking-widest disabled:opacity-40 flex items-center gap-2"
                 >
                   <Mic className="w-4 h-4" /> Start Speaking
                 </button>
@@ -805,7 +805,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
                     disabled={loadingFollowUps}
                     className="px-6 py-3 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-black text-xs uppercase tracking-widest flex items-center gap-2"
                   >
-                    {loadingFollowUps ? <Loader2 className="w-4 h-4 animate-spin text-[#c3f53c]" /> : <Square className="w-4 h-4 text-[#c3f53c]" />}
+                    {loadingFollowUps ? <Loader2 className="w-4 h-4 animate-spin text-[#CED4B8]" /> : <Square className="w-4 h-4 text-[#CED4B8]" />}
                     Stop & Submit
                   </button>
                 </>
@@ -843,7 +843,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
               {recState === 'idle' && transcript.trim().split(/\s+/).length >= 3 && (
                 <button
                   onClick={stopRecordingForFollowUp}
-                  className="py-2 rounded-xl bg-slate-900 text-[#c3f53c] text-xs font-black uppercase tracking-wider"
+                  className="py-2 rounded-xl bg-slate-900 text-[#CED4B8] text-xs font-black uppercase tracking-wider"
                 >
                   Continue with This Transcript
                 </button>
@@ -854,7 +854,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
               <p className="text-[10px] font-mono font-black uppercase text-slate-400">Conversation History</p>
               {conversationLog.slice(-3).map((m, i) => (
                 <div key={i} className={`text-[11px] rounded-lg px-2.5 py-1.5 ${
-                  m.sender === 'ai' ? 'bg-slate-100 text-slate-800' : 'bg-[#f4fae8] text-slate-900 font-semibold'
+                  m.sender === 'ai' ? 'bg-slate-100 text-slate-800' : 'bg-[#EDF1E8] text-slate-900 font-semibold'
                 }`}>
                   <strong className="uppercase font-mono text-[9px] mr-1.5">{m.sender === 'ai' ? 'AI' : 'You'}:</strong>
                   {m.text}
@@ -869,7 +869,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
       {stage === 'followup' && (
         <div className="bg-white border border-slate-200 rounded-3xl p-6 md:p-8 max-w-2xl mx-auto space-y-5">
           <div className="flex items-center justify-between">
-            <span className="px-3 py-1 rounded-full bg-slate-900 text-[#c3f53c] text-[10px] font-mono font-black uppercase">
+            <span className="px-3 py-1 rounded-full bg-slate-900 text-[#CED4B8] text-[10px] font-mono font-black uppercase">
               Follow-Up Question {followUpIdx + 1} of {followUpQuestions.length}
             </span>
             <button
@@ -910,7 +910,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
               </button>
               <button
                 onClick={() => handleNextFollowUp(false)}
-                className="px-5 py-2.5 rounded-xl bg-slate-900 text-[#c3f53c] text-xs font-black uppercase tracking-wider flex items-center gap-1.5"
+                className="px-5 py-2.5 rounded-xl bg-slate-900 text-[#CED4B8] text-xs font-black uppercase tracking-wider flex items-center gap-1.5"
               >
                 <Send className="w-3.5 h-3.5" />
                 {followUpIdx + 1 < followUpQuestions.length ? 'Next Question' : 'Generate AI Report'}
@@ -965,7 +965,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
               <p className="font-bold text-slate-800">No speaking assessments completed yet.</p>
               <button
                 onClick={() => setStage('topics')}
-                className="px-5 py-2.5 rounded-xl bg-slate-900 text-[#c3f53c] text-xs font-black uppercase"
+                className="px-5 py-2.5 rounded-xl bg-slate-900 text-[#CED4B8] text-xs font-black uppercase"
               >
                 Start First Assessment
               </button>
@@ -1023,7 +1023,7 @@ export const SpeakingAssessmentModule: React.FC<SpeakingAssessmentModuleProps> =
                           setReport(detail);
                           setStage('report');
                         }}
-                        className="px-3 py-1.5 rounded-lg bg-slate-900 text-[#c3f53c] text-[10px] font-black uppercase"
+                        className="px-3 py-1.5 rounded-lg bg-slate-900 text-[#CED4B8] text-[10px] font-black uppercase"
                       >
                         View Report
                       </button>

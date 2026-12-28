@@ -32,6 +32,8 @@ import {
   DetectionOverlayCanvas,
   TelemetryBadgeStrip,
 } from '../components/Proctoring/DetectionOverlayCanvas';
+import { Pagination, SkeletonCardGrid, SkeletonTable } from '../components/ui';
+import { usePagination } from '../hooks/usePagination';
 import { useAuth } from '../services/authContext';
 import { proctoringAPI } from '../services/apiService';
 import { toAppRole } from '../services/roles';
@@ -265,6 +267,10 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
     );
   }, [auditLogs, auditSearch]);
 
+  const sessionPager = usePagination(filteredSessions, 6, `${selectedExamId}-${statusFilter}-${searchQuery}`);
+  const alertPager = usePagination(filteredAlerts, 10, `${selectedExamId}-${alertSeverityFilter}-${alertSourceFilter}-${alertDecisionFilter}-${alertSearch}`);
+  const auditPager = usePagination(filteredAudits, 15, auditSearch);
+
   const handleFacultyAction = async (
     action: 'pause' | 'resume' | 'terminate' | 'reverify' | 'save_review' | 'approve_recheck' | 'reject_recheck',
     sessionId: number
@@ -347,132 +353,129 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
     <DashboardLayout currentUser={facultyUser} onNavigate={onNavigate} currentPath="/ai-proctoring">
       <div className="max-w-[1600px] mx-auto pb-20 space-y-5 animate-slide-up">
         {toast && (
-          <div className={`fixed bottom-6 right-6 z-[200] px-4 py-3 rounded-xl shadow-2xl text-xs font-black flex items-center gap-2 border ${
-            toast.tone === 'err'
-              ? 'bg-red-950 text-red-200 border-red-500/40'
-              : 'bg-[#111217] text-[#c3f53c] border-[#c3f53c]/30'
-          }`}>
-            {toast.tone === 'err' ? <AlertTriangle className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4" />}
+          <div
+            role="status"
+            aria-live="polite"
+            className={`fixed bottom-6 right-6 z-[200] px-4 py-3 rounded-xl shadow-qg-popover text-[13px] font-medium flex items-center gap-2 border ${
+              toast.tone === 'err'
+                ? 'bg-qg-peach-tint text-qg-peach-ink border-qg-peach-soft'
+                : 'bg-qg-ink text-qg-surface border-transparent'
+            }`}
+          >
+            {toast.tone === 'err' ? <AlertTriangle className="w-4 h-4" /> : <ShieldCheck className="w-4 h-4 text-qg-mint" />}
             {toast.msg}
           </div>
         )}
 
-        {/* Redesigned Unified Command Header */}
-        <div className="bg-[#111217] text-white rounded-3xl p-6 border border-slate-800 shadow-lg relative overflow-hidden">
-          <div className="absolute -right-24 -top-24 w-72 h-72 rounded-full bg-[#c3f53c]/[0.07] blur-3xl pointer-events-none" />
-          <div className="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-5">
-            <div className="space-y-1.5">
-              <div className="flex flex-wrap items-center gap-2.5 text-[10px] font-black uppercase tracking-[0.2em] font-mono">
-                <span className="inline-flex items-center gap-1.5 text-[#c3f53c]">
-                  <span className="w-2 h-2 rounded-full bg-[#c3f53c] animate-pulse" />
-                  Live Proctoring Command Center
-                </span>
-                {cloudHealth && (
-                  <span className={`px-2 py-0.5 rounded-full border ${
+        {/* Image-3 Compact Header Row */}
+        <div className="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+          <div className="space-y-1 min-w-0">
+            <div className="flex flex-wrap items-center gap-2.5">
+              <h1 className="font-display text-[32px] font-medium text-qg-ink tracking-tight leading-tight">
+                AI Proctoring
+              </h1>
+              {cloudHealth && (
+                <span
+                  className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full border text-[11.5px] font-medium ${
                     cloudHealth.status === 'healthy'
-                      ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
-                      : 'bg-amber-500/15 text-amber-300 border-amber-500/30'
-                  }`}>
-                    Cloud AI: {cloudHealth.hf_healthy ? 'HF' : ''}{cloudHealth.hf_healthy && cloudHealth.gemini_active ? '+' : ''}{cloudHealth.gemini_active ? 'Gemini' : ''}
-                    {cloudHealth.hf_latency_ms ? ` • ${Math.round(cloudHealth.hf_latency_ms)}ms` : ''}
-                  </span>
-                )}
-                {lastSyncedAt && (
-                  <span className="text-slate-500 font-semibold">Synced {lastSyncedAt}</span>
-                )}
-              </div>
-              <h1 className="text-2xl sm:text-3xl font-black font-display tracking-tight">AI Exam Proctoring</h1>
-              <p className="text-xs text-slate-400 max-w-2xl">
-                Connected live monitoring across dual cameras, evidence snapshots, head-movement & malpractice alerts, 5-strike auto-blocking, policies, and audit trails.
-              </p>
+                      ? 'bg-qg-mint-tint text-qg-mint-ink border-qg-mint-soft'
+                      : 'bg-qg-amber-tint text-qg-amber-ink border-qg-amber-soft'
+                  }`}
+                >
+                  <span
+                    className={`w-1.5 h-1.5 rounded-full ${
+                      cloudHealth.status === 'healthy' ? 'bg-qg-mint animate-pulse' : 'bg-qg-amber'
+                    }`}
+                  />
+                  {cloudHealth.model_version ? `Engine v${cloudHealth.model_version}` : 'Proctoring AI'}
+                  {cloudHealth.hf_latency_ms ? ` · ${Math.round(cloudHealth.hf_latency_ms)} ms` : ''}
+                </span>
+              )}
+              {lastSyncedAt && (
+                <span className="text-xs text-qg-muted tabular-nums">Synced {lastSyncedAt}</span>
+              )}
             </div>
+            <p className="text-[13px] text-qg-muted">
+              Dual-camera monitoring, malpractice alerts, recheck approvals, and policy rules.
+            </p>
+          </div>
 
-            <div className="flex flex-wrap items-center gap-2.5 shrink-0">
-              <select
-                value={selectedExamId}
-                onChange={(e) => setSelectedExamId(e.target.value)}
-                className="bg-[#1c1e26] border border-white/15 rounded-xl px-3.5 py-2.5 text-xs font-bold text-white min-w-[210px] focus:outline-none focus:border-[#c3f53c]"
-              >
-                <option value="">All Assigned Exams ({(overview.sessions || []).length})</option>
-                {(overview.exams || []).map((ex: any) => (
-                  <option key={ex.id} value={ex.id}>
-                    {ex.title} ({ex.session_count ?? 0} sess • {ex.alert_count ?? 0} alerts)
-                  </option>
-                ))}
-              </select>
-              <button
-                onClick={() => setAutoRefresh((v) => !v)}
-                className={`px-3.5 py-2.5 rounded-xl border text-[11px] font-black uppercase tracking-wider flex items-center gap-1.5 transition-colors ${
-                  autoRefresh
-                    ? 'bg-emerald-500/15 border-emerald-500/40 text-emerald-300'
-                    : 'bg-white/5 border-white/15 text-slate-400'
-                }`}
-                title="Toggle 5-second live polling"
-              >
-                <Activity className="w-3.5 h-3.5" /> {autoRefresh ? 'Auto Live' : 'Paused'}
-              </button>
-              <button
-                onClick={() => loadOverview(false)}
-                disabled={loading || refreshing}
-                className="px-4 py-2.5 rounded-xl bg-[#c3f53c] hover:bg-[#d2f963] text-[#111217] text-xs font-black uppercase tracking-wider flex items-center gap-1.5 disabled:opacity-60"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} /> Refresh
-              </button>
-            </div>
+          <div className="flex flex-wrap items-center gap-2 shrink-0">
+            <select
+              aria-label="Filter by exam"
+              value={selectedExamId}
+              onChange={(e) => setSelectedExamId(e.target.value)}
+              className="h-9 bg-qg-surface border border-qg-line rounded-[10px] px-3 text-[13px] text-qg-ink min-w-[200px] focus:outline-none focus:border-qg-lavender cursor-pointer"
+            >
+              <option value="">All exams ({(overview.sessions || []).length})</option>
+              {(overview.exams || []).map((ex: any) => (
+                <option key={ex.id} value={ex.id}>
+                  {ex.title} ({ex.session_count ?? 0})
+                </option>
+              ))}
+            </select>
+            <button
+              type="button"
+              onClick={() => setAutoRefresh((v) => !v)}
+              className={`h-9 px-3.5 rounded-[10px] border text-[13px] font-medium inline-flex items-center gap-1.5 transition-colors cursor-pointer ${
+                autoRefresh
+                  ? 'bg-qg-mint-tint border-qg-mint-soft text-qg-mint-ink'
+                  : 'bg-qg-surface border-qg-line text-qg-secondary hover:bg-qg-mutedSurface'
+              }`}
+              title="Toggle 5-second live polling"
+            >
+              <Activity className="w-3.5 h-3.5" aria-hidden="true" />
+              {autoRefresh ? 'Live' : 'Paused'}
+            </button>
+            <button
+              type="button"
+              onClick={() => loadOverview(false)}
+              disabled={loading || refreshing}
+              className="h-9 px-3.5 rounded-[10px] bg-qg-lavender hover:bg-qg-lavender/90 text-white text-[13px] font-medium inline-flex items-center gap-1.5 disabled:opacity-60 transition-colors cursor-pointer"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} aria-hidden="true" />
+              Refresh
+            </button>
           </div>
         </div>
 
-        {/* Clickable 6-KPI Telemetry Strip (Directly Connected to Filters) */}
-        <div className="grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 gap-3">
-          <KpiCard label="Active Exams" value={analytics.active_examinations || 0} icon={Activity} tone="indigo" active={statusFilter === 'active' && tab === 'monitor'} onClick={() => { setTab('monitor'); setStatusFilter('active'); }} />
-          <KpiCard label="Monitored Students" value={analytics.total_monitored_students || 0} icon={Users} tone="slate" active={statusFilter === 'all' && tab === 'monitor'} onClick={() => { setTab('monitor'); setStatusFilter('all'); }} />
-          <KpiCard label="Verified Students" value={analytics.verified_students || 0} icon={ShieldCheck} tone="emerald" active={false} onClick={() => { setTab('monitor'); setStatusFilter('all'); }} />
-          <KpiCard label="With Warnings" value={analytics.students_with_warnings || 0} icon={AlertTriangle} tone="amber" active={statusFilter === 'warnings' && tab === 'monitor'} onClick={() => { setTab('monitor'); setStatusFilter('warnings'); }} />
-          <KpiCard label="Requiring Review" value={analytics.students_requiring_review || 0} icon={FileWarning} tone="orange" active={statusFilter === 'review' && tab === 'monitor'} onClick={() => { setTab('monitor'); setStatusFilter('review'); }} />
-          <KpiCard label="Confirmed Violations" value={analytics.confirmed_violations || 0} icon={ShieldAlert} tone="red" active={tab === 'alerts'} onClick={() => { setTab('alerts'); setAlertSeverityFilter('high'); }} />
+        {/* Crisp 6-Metric Strip (no label truncation at 1440px!) */}
+        <div className="bg-qg-surface rounded-card border border-qg-line grid grid-cols-2 md:grid-cols-3 xl:grid-cols-6 divide-y md:divide-y-0 md:divide-x divide-qg-line overflow-hidden">
+          <KpiCard label="Active exams" value={analytics.active_examinations || 0} icon={Activity} tone="lavender" active={statusFilter === 'active' && tab === 'monitor'} onClick={() => { setTab('monitor'); setStatusFilter('active'); }} />
+          <KpiCard label="Monitored" value={analytics.total_monitored_students || 0} icon={Users} tone="sky" active={statusFilter === 'all' && tab === 'monitor'} onClick={() => { setTab('monitor'); setStatusFilter('all'); }} />
+          <KpiCard label="Verified" value={analytics.verified_students || 0} icon={ShieldCheck} tone="mint" active={false} onClick={() => { setTab('monitor'); setStatusFilter('all'); }} />
+          <KpiCard label="Warnings" value={analytics.students_with_warnings || 0} icon={AlertTriangle} tone="amber" active={statusFilter === 'warnings' && tab === 'monitor'} onClick={() => { setTab('monitor'); setStatusFilter('warnings'); }} />
+          <KpiCard label="Needs review" value={analytics.students_requiring_review || 0} icon={FileWarning} tone="peach" active={statusFilter === 'review' && tab === 'monitor'} onClick={() => { setTab('monitor'); setStatusFilter('review'); }} />
+          <KpiCard label="Violations" value={analytics.confirmed_violations || 0} icon={ShieldAlert} tone="peach" active={tab === 'alerts'} onClick={() => { setTab('alerts'); setAlertSeverityFilter('high'); }} />
         </div>
 
-        {/* Connected Navigation Bar */}
-        <div className="flex flex-wrap items-center justify-between gap-3 bg-white border border-slate-200 rounded-2xl p-2 shadow-sm">
-          <div className="flex flex-wrap items-center gap-1.5">
+        {/* Single Clean Underline Tab Strip (removed duplicate Exams/Students/Reports links) */}
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-qg-line">
+          <div className="flex items-center gap-5 overflow-x-auto scrollbar-none">
             {[
-              { id: 'monitor', label: `Live Dual-Cam Monitor (${(overview.sessions || []).length})`, icon: Camera },
-              { id: 'alerts', label: `Security Alerts (${overview.recent_alerts?.length || 0})`, icon: AlertTriangle },
-              { id: 'policy', label: 'Policies & 5-Strike Rule', icon: Sliders },
-              { id: 'audit', label: `Audit Logs (${auditLogs.length || 'View'})`, icon: ShieldCheck },
-            ].map((item) => (
-              <button
-                key={item.id}
-                onClick={() => setTab(item.id as any)}
-                className={`px-4 py-2 rounded-xl text-xs font-black flex items-center gap-2 transition-all ${
-                  tab === item.id
-                    ? 'bg-[#111217] text-[#c3f53c] shadow-sm'
-                    : 'text-slate-600 hover:bg-slate-100'
-                }`}
-              >
-                <item.icon className="w-3.5 h-3.5" /> {item.label}
-              </button>
-            ))}
-          </div>
-          <div className="hidden lg:flex items-center gap-2 pr-2">
-            <button
-              onClick={() => onNavigate('/faculty-exams')}
-              className="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-1"
-            >
-              Exams <ExternalLink className="w-3 h-3" />
-            </button>
-            <button
-              onClick={() => onNavigate('/students')}
-              className="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-1"
-            >
-              Students <ExternalLink className="w-3 h-3" />
-            </button>
-            <button
-              onClick={() => onNavigate('/reports')}
-              className="px-3 py-1.5 rounded-lg text-[11px] font-bold text-slate-600 hover:bg-slate-100 flex items-center gap-1"
-            >
-              Reports <ExternalLink className="w-3 h-3" />
-            </button>
+              { id: 'monitor', label: `Live feeds (${(overview.sessions || []).length})`, icon: Camera },
+              { id: 'alerts', label: `Alerts (${overview.recent_alerts?.length || 0})`, icon: AlertTriangle },
+              { id: 'policy', label: 'Policies', icon: Sliders },
+              { id: 'audit', label: `Audit logs${auditLogs.length ? ` (${auditLogs.length})` : ''}`, icon: ShieldCheck },
+            ].map((item) => {
+              const active = tab === item.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setTab(item.id as any)}
+                  className={`relative pb-2.5 text-[13.5px] font-medium flex items-center gap-1.5 whitespace-nowrap cursor-pointer transition-colors ${
+                    active ? 'text-qg-ink' : 'text-qg-muted hover:text-qg-ink'
+                  }`}
+                >
+                  <item.icon className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>{item.label}</span>
+                  {active && (
+                    <span className="absolute left-0 right-0 -bottom-px h-[2px] rounded-full bg-qg-ink" />
+                  )}
+                </button>
+              );
+            })}
           </div>
         </div>
 
@@ -486,55 +489,58 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
         {/* TAB 1: LIVE DUAL-CAMERA MONITORING */}
         {tab === 'monitor' && (
           <div className="space-y-4">
-            {/* PENDING RECHECK APPROVAL QUEUE */}
+            {/* Compact Pending Recheck Strip (replaces bulky dark indigo banner) */}
             {Array.isArray(overview.recheck_queue) && overview.recheck_queue.length > 0 && (
-              <div className="bg-indigo-950 text-white rounded-3xl p-5 border-2 border-indigo-400/50 shadow-lg space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <span className="w-2.5 h-2.5 rounded-full bg-[#c3f53c] animate-pulse" />
-                    <h3 className="text-sm font-black uppercase tracking-wider font-display">
-                      Recheck Requests Pending Admin Approval ({overview.recheck_queue.length})
+              <div className="bg-qg-lavender-tint/70 rounded-card p-3.5 border border-qg-lavender-soft space-y-2.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-1">
+                  <div className="flex items-center gap-2">
+                    <span className="w-2 h-2 rounded-full bg-qg-lavender animate-pulse" />
+                    <h3 className="text-[13px] font-semibold text-qg-ink">
+                      Pending recheck requests ({overview.recheck_queue.length})
                     </h3>
                   </div>
-                  <span className="text-[10px] font-mono text-indigo-200 uppercase">
+                  <span className="text-xs text-qg-muted">
                     Approving restores exam access immediately
                   </span>
                 </div>
-                <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
+                <div className="flex flex-col gap-2">
                   {overview.recheck_queue.map((rq: any) => (
-                    <div key={rq.id} className="bg-white/10 border border-white/15 rounded-2xl p-4 flex flex-col gap-3">
-                      <div className="flex items-start justify-between gap-3">
-                        <div className="min-w-0">
-                          <p className="text-sm font-black text-white truncate">{rq.student_name}</p>
-                          <p className="text-[11px] text-indigo-200 truncate">{rq.exam_title}</p>
-                          <p className="text-[11px] text-white/90 mt-1.5 italic">
-                            &ldquo;{rq.recheck_reason || 'Requested review of proctoring alert.'}&rdquo;
-                          </p>
-                          <p className="text-[10px] font-mono text-indigo-300 mt-1">
-                            Requested {formatTime(rq.recheck_requested_at)} • Strikes {rq.warning_count || 0}/{rq.max_violations || 5}
-                          </p>
-                        </div>
+                    <div
+                      key={rq.id}
+                      className="bg-qg-surface border border-qg-line rounded-tile px-3.5 py-2.5 flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+                    >
+                      <div className="min-w-0 flex-1">
+                        <p className="text-[13px] font-semibold text-qg-ink truncate">
+                          {rq.student_name}{' '}
+                          <span className="font-normal text-qg-muted">· {rq.exam_title}</span>
+                        </p>
+                        <p className="text-xs text-qg-muted truncate mt-0.5 tabular-nums">
+                          {rq.recheck_reason || 'Requested review of proctoring alert.'} · {formatTime(rq.recheck_requested_at)} · Strikes {rq.warning_count || 0}/{rq.max_violations || 5}
+                        </p>
+                      </div>
+                      <div className="flex flex-wrap items-center gap-2 shrink-0">
                         <button
+                          type="button"
                           onClick={() => setSelectedSessionId(rq.id)}
-                          className="px-3 py-1.5 rounded-xl bg-white/15 hover:bg-white/25 text-[10px] font-black uppercase tracking-wider shrink-0"
+                          className="h-8 px-3 rounded-[9px] border border-qg-line bg-qg-surface hover:bg-qg-mutedSurface text-xs font-medium text-qg-ink cursor-pointer"
                         >
                           Timeline
                         </button>
-                      </div>
-                      <div className="flex flex-wrap gap-2">
                         <button
+                          type="button"
                           disabled={actionBusy}
                           onClick={() => handleFacultyAction('approve_recheck', rq.id)}
-                          className="flex-1 py-2 rounded-xl bg-[#c3f53c] hover:bg-[#d2f963] text-slate-950 font-black text-[11px] uppercase tracking-wider disabled:opacity-50"
+                          className="h-8 px-3.5 rounded-[9px] bg-qg-lavender hover:bg-qg-lavender/90 text-white text-xs font-medium disabled:opacity-50 cursor-pointer"
                         >
-                          Approve & Restore Access
+                          Approve
                         </button>
                         <button
+                          type="button"
                           disabled={actionBusy}
                           onClick={() => handleFacultyAction('reject_recheck', rq.id)}
-                          className="px-4 py-2 rounded-xl bg-red-600 hover:bg-red-500 text-white font-black text-[11px] uppercase tracking-wider disabled:opacity-50"
+                          className="h-8 px-3 rounded-[9px] bg-qg-peach-tint hover:bg-qg-peach-soft/70 text-qg-peach-ink border border-qg-peach-soft text-xs font-medium disabled:opacity-50 cursor-pointer"
                         >
-                          Reject & Finalize
+                          Reject
                         </button>
                       </div>
                     </div>
@@ -544,25 +550,27 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
             )}
 
             <div className="flex flex-col md:flex-row gap-3 items-stretch md:items-center justify-between">
-              <div className="relative flex-1 max-w-md">
-                <Search className="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" />
+              <div className="relative flex-1 max-w-sm">
+                <Search className="w-3.5 h-3.5 text-qg-faint absolute left-3 top-1/2 -translate-y-1/2" aria-hidden="true" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search student name, email, course, or exam..."
-                  className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-xs font-semibold focus:outline-none focus:border-slate-900 shadow-sm"
+                  placeholder="Filter by student or exam…"
+                  aria-label="Filter monitored sessions"
+                  className="w-full h-9 pl-8 pr-3 bg-qg-surface border border-qg-line rounded-[10px] text-[13px] text-qg-ink placeholder:text-qg-faint focus:outline-none focus:border-qg-lavender"
                 />
               </div>
               <div className="flex flex-wrap gap-1.5">
                 {['all', 'active', 'paused', 'blocked', 'warnings', 'review', 'confirmed'].map((f) => (
                   <button
                     key={f}
+                    type="button"
                     onClick={() => setStatusFilter(f)}
-                    className={`px-3 py-1.5 rounded-lg text-[10px] font-black uppercase tracking-wider font-mono border transition-colors ${
+                    className={`px-3 py-1 rounded-full text-xs font-medium capitalize border transition-colors cursor-pointer ${
                       statusFilter === f
-                        ? 'bg-[#111217] text-[#c3f53c] border-[#111217]'
-                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                        ? 'bg-qg-ink text-qg-surface border-qg-ink'
+                        : 'bg-qg-surface text-qg-secondary border-qg-line hover:bg-qg-mutedSurface'
                     }`}
                   >
                     {f}
@@ -572,10 +580,7 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
             </div>
 
             {loading ? (
-              <div className="py-20 text-center space-y-3 bg-white rounded-3xl border border-slate-200">
-                <Loader2 className="w-8 h-8 animate-spin text-slate-900 mx-auto" />
-                <p className="text-xs font-mono font-bold text-slate-500">Loading dual-camera sessions & protected evidence previews...</p>
-              </div>
+              <SkeletonCardGrid count={3} />
             ) : filteredSessions.length === 0 ? (
               <div className="bg-white border border-dashed border-slate-300 rounded-3xl p-12 text-center space-y-2">
                 <Camera className="w-10 h-10 text-slate-300 mx-auto" />
@@ -583,8 +588,9 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
                 <p className="text-xs text-slate-500">Clear filters or start an exam session to see live feeds & evidence here.</p>
               </div>
             ) : (
+              <>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                {filteredSessions.map((s: any) => {
+                {sessionPager.pageItems.map((s: any) => {
                   const badge = STATUS_BADGE[s.security_status] || STATUS_BADGE.verified;
                   const maxV = s.max_violations || 5;
                   const warnC = s.warning_count || 0;
@@ -687,7 +693,7 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
                       <div className="p-4 space-y-3 flex-1 flex flex-col">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-xl bg-[#111217] text-[#c3f53c] text-xs font-black font-display flex items-center justify-center shrink-0">
+                            <div className="w-8 h-8 rounded-full bg-qg-lavender-tint border border-qg-lavender-soft text-qg-lavender-ink text-xs font-semibold flex items-center justify-center shrink-0">
                               {initialsOf(s.student_name)}
                             </div>
                             <div className="min-w-0">
@@ -751,7 +757,7 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
 
                         {/* Live AI Telemetry Strip (when either camera is live) */}
                         {(s.mobile_telemetry || s.laptop_telemetry) && (
-                          <div className="bg-[#111217] rounded-xl p-2 space-y-1">
+                          <div className="bg-[#1C1B1A] rounded-xl p-2 space-y-1">
                             {s.mobile_telemetry && <TelemetryBadgeStrip telemetry={s.mobile_telemetry} compact={true} />}
                             {s.live_mobile_alert && (
                               <p className="text-[9.5px] font-bold text-red-300 truncate">{s.live_mobile_alert.message}</p>
@@ -778,10 +784,11 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
                           </div>
                           <div className="flex items-center gap-2">
                             <button
+                              type="button"
                               onClick={() => setSelectedSessionId(s.id)}
-                              className="flex-1 py-2.5 rounded-xl bg-[#111217] text-white hover:bg-slate-800 text-[11px] font-black uppercase tracking-wider flex items-center justify-center gap-1.5"
+                              className="flex-1 py-2 rounded-[10px] bg-qg-ink text-qg-surface hover:bg-qg-ink/90 text-xs font-medium flex items-center justify-center gap-1.5 cursor-pointer transition-colors"
                             >
-                              <Eye className="w-3.5 h-3.5 text-[#c3f53c]" /> Inspect & Timeline
+                              <Eye className="w-3.5 h-3.5" aria-hidden="true" /> Inspect timeline
                             </button>
                             {!isTerm && (
                               s.is_paused ? (
@@ -809,6 +816,16 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
                   );
                 })}
               </div>
+              <Pagination
+                currentPage={sessionPager.currentPage}
+                totalItems={sessionPager.totalItems}
+                pageSize={sessionPager.pageSize}
+                onPageChange={sessionPager.setPage}
+                onPageSizeChange={sessionPager.setPageSize}
+                pageSizeOptions={[6, 12, 24]}
+                itemLabel={sessionPager.totalItems === 1 ? 'session' : 'sessions'}
+              />
+              </>
             )}
           </div>
         )}
@@ -854,7 +871,7 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
               {filteredAlerts.length === 0 ? (
                 <div className="p-12 text-center text-xs text-slate-400">No security alerts match your filters.</div>
               ) : (
-                filteredAlerts.map((a: any) => (
+                alertPager.pageItems.map((a: any) => (
                   <div key={a.id} className="p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 hover:bg-slate-50/70 transition-colors">
                     <div className="flex items-start gap-3.5 min-w-0">
                       {/* Inline Protected Evidence Thumbnail */}
@@ -931,6 +948,17 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
                 ))
               )}
             </div>
+            <div className="px-4 pb-4">
+              <Pagination
+                currentPage={alertPager.currentPage}
+                totalItems={alertPager.totalItems}
+                pageSize={alertPager.pageSize}
+                onPageChange={alertPager.setPage}
+                onPageSizeChange={alertPager.setPageSize}
+                pageSizeOptions={[10, 20, 50]}
+                itemLabel={alertPager.totalItems === 1 ? 'alert' : 'alerts'}
+              />
+            </div>
           </div>
         )}
 
@@ -991,7 +1019,7 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
               <button
                 onClick={handleSavePolicy}
                 disabled={policySaving}
-                className="px-6 py-2.5 rounded-xl bg-[#111217] text-[#c3f53c] text-xs font-black uppercase tracking-wider flex items-center gap-2 hover:bg-slate-800"
+                className="px-6 py-2.5 rounded-xl bg-[#1C1B1A] text-[#CED4B8] text-xs font-black uppercase tracking-wider flex items-center gap-2 hover:bg-slate-800"
               >
                 {policySaving ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Save className="w-3.5 h-3.5" />}
                 Save Policy
@@ -1018,10 +1046,10 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
             </div>
             <div className="overflow-x-auto">
               {auditLoading ? (
-                <div className="p-12 text-center"><Loader2 className="w-6 h-6 animate-spin mx-auto text-slate-700" /></div>
+                <SkeletonTable rows={6} cols={6} />
               ) : (
                 <table className="w-full text-left text-xs">
-                  <thead className="bg-slate-50 text-[10px] font-mono uppercase text-slate-500 border-b border-slate-100">
+                  <thead className="bg-qg-sidebar text-[11px] font-medium text-qg-muted border-b border-qg-line">
                     <tr>
                       <th className="p-3.5">Timestamp</th>
                       <th className="p-3.5">Action</th>
@@ -1031,8 +1059,8 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
                       <th className="p-3.5 text-right">Link</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-100">
-                    {filteredAudits.map((log) => (
+                  <tbody className="divide-y divide-qg-line">
+                    {auditPager.pageItems.map((log) => (
                       <tr key={log.id} className="hover:bg-slate-50/70">
                         <td className="p-3.5 font-mono text-[11px] text-slate-500">{formatDateTime(log.timestamp)}</td>
                         <td className="p-3.5">
@@ -1066,6 +1094,19 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
                 </table>
               )}
             </div>
+            {!auditLoading && filteredAudits.length > 0 && (
+              <div className="px-4 pb-4">
+                <Pagination
+                  currentPage={auditPager.currentPage}
+                  totalItems={auditPager.totalItems}
+                  pageSize={auditPager.pageSize}
+                  onPageChange={auditPager.setPage}
+                  onPageSizeChange={auditPager.setPageSize}
+                  pageSizeOptions={[15, 30, 50]}
+                  itemLabel={auditPager.totalItems === 1 ? 'audit log' : 'audit logs'}
+                />
+              </div>
+            )}
           </div>
         )}
       </div>
@@ -1079,7 +1120,7 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
           >
             <div className="flex items-start justify-between gap-4 border-b border-slate-100 pb-4">
               <div className="flex items-center gap-3">
-                <div className="w-11 h-11 rounded-2xl bg-[#111217] text-[#c3f53c] font-black font-display flex items-center justify-center shrink-0">
+                <div className="w-11 h-11 rounded-2xl bg-[#1C1B1A] text-[#CED4B8] font-black font-display flex items-center justify-center shrink-0">
                   {initialsOf(sessionDetail?.student_name || selectedSessionCard?.student_name)}
                 </div>
                 <div>
@@ -1242,7 +1283,7 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
                   <button
                     disabled={actionBusy}
                     onClick={() => handleFacultyAction('save_review', selectedSessionId)}
-                    className="px-4 py-2 rounded-xl bg-[#111217] text-[#c3f53c] text-xs font-black uppercase tracking-wider"
+                    className="px-4 py-2 rounded-xl bg-[#1C1B1A] text-[#CED4B8] text-xs font-black uppercase tracking-wider"
                   >
                     Save Faculty Review
                   </button>
@@ -1267,7 +1308,7 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
                           onClick={() => setTimelineFilter(key)}
                           className={`px-2.5 py-1 rounded-lg text-[10px] font-black uppercase font-mono border transition-colors ${
                             timelineFilter === key
-                              ? 'bg-[#111217] text-[#c3f53c] border-[#111217]'
+                              ? 'bg-[#1C1B1A] text-[#CED4B8] border-[#111217]'
                               : 'bg-white text-slate-500 border-slate-200 hover:bg-slate-50'
                           }`}
                         >
@@ -1326,7 +1367,7 @@ export const AIExamProctoringScreen: React.FC<AIExamProctoringProps> = ({ onNavi
                                       ? 'bg-purple-100 text-purple-800'
                                       : item.camera_source === 'system'
                                         ? 'bg-indigo-100 text-indigo-800'
-                                        : 'bg-slate-900 text-[#c3f53c]'
+                                        : 'bg-slate-900 text-[#CED4B8]'
                                   }`}>
                                     {item.camera_source}
                                   </span>
@@ -1490,27 +1531,26 @@ const KpiCard: React.FC<{ label: string; value: number; icon: React.FC<any>; ton
   onClick,
 }) => {
   const toneCls: Record<string, string> = {
-    indigo: 'bg-indigo-50 text-indigo-700',
-    slate: 'bg-slate-100 text-slate-700',
-    emerald: 'bg-emerald-50 text-emerald-700',
-    amber: 'bg-amber-50 text-amber-700',
-    orange: 'bg-orange-50 text-orange-700',
-    red: 'bg-red-50 text-red-700',
+    lavender: 'bg-qg-lavender-tint text-qg-lavender-ink border-qg-lavender-soft',
+    sky: 'bg-qg-sky-tint text-qg-sky-ink border-qg-sky-soft',
+    mint: 'bg-qg-mint-tint text-qg-mint-ink border-qg-mint-soft',
+    amber: 'bg-qg-amber-tint text-qg-amber-ink border-qg-amber-soft',
+    peach: 'bg-qg-peach-tint text-qg-peach-ink border-qg-peach-soft',
   };
   return (
     <button
       type="button"
       onClick={onClick}
-      className={`text-left bg-white border rounded-2xl p-4 flex items-center gap-3 shadow-sm transition-all hover:shadow-md hover:-translate-y-0.5 ${
-        active ? 'border-[#111217] ring-2 ring-[#c3f53c]/70' : 'border-slate-200'
+      className={`text-left px-4 py-3.5 flex items-center gap-3 transition-colors cursor-pointer ${
+        active ? 'bg-qg-lavender-tint/55' : 'hover:bg-qg-mutedSurface/45'
       }`}
     >
-      <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${toneCls[tone] || toneCls.slate}`}>
-        <Icon className="w-5 h-5" />
+      <div className={`w-9 h-9 rounded-[10px] border flex items-center justify-center shrink-0 ${toneCls[tone] || toneCls.sky}`}>
+        <Icon className="w-4 h-4" aria-hidden="true" />
       </div>
       <div className="min-w-0">
-        <p className="text-2xl font-black text-slate-900 leading-none">{value}</p>
-        <p className="text-[10px] font-bold text-slate-500 mt-1 truncate">{label}</p>
+        <p className="font-display text-xl font-semibold text-qg-ink leading-none tabular-nums">{value}</p>
+        <p className="text-xs text-qg-muted mt-1 whitespace-nowrap">{label}</p>
       </div>
     </button>
   );

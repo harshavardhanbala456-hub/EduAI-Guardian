@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { Button } from '../components/ui/Button';
+import { API_BASE } from '../services/apiService';
 
 export const ProctoringTestScreen: React.FC<{ onNavigate: (path: string) => void }> = ({ onNavigate }) => {
   const [exams, setExams] = useState<any[]>([]);
@@ -12,7 +13,7 @@ export const ProctoringTestScreen: React.FC<{ onNavigate: (path: string) => void
     try {
       // Assuming a generic GET /api/exams endpoint from the ViewSet 
       // (This will normally require auth, but for testing if they haven't disabled it, we might get 401s. Let's see.)
-      const res = await fetch('http://localhost:8000/api/exams/', {
+      const res = await fetch(`${API_BASE}/exams/`, {
         headers: { 'Content-Type': 'application/json' }
       });
       if (!res.ok) {

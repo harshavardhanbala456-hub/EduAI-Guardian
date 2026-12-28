@@ -457,55 +457,13 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
 
   return (
     <DashboardLayout currentUser={user} onNavigate={onNavigate} currentPath="/courses">
-      <div className="animate-slide-up pb-16 max-w-[1400px] mx-auto w-full px-2 sm:px-4 text-slate-800 font-sans flex flex-col gap-6 relative">
-
-        {/* ── GLOBAL HEADER ROW (Identical to Dashboard & My Courses) ── */}
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 mb-2 border-b border-slate-100 pb-6">
-          <div className="flex items-center gap-4">
-            <div className="bg-primary/20 border border-slate-100 p-2.5 rounded-2xl md:hidden">
-              <ShieldCheck className="w-5 h-5 text-slate-900" />
-            </div>
-            <div>
-              <h2 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] mb-1 font-mono">Student Curriculum</h2>
-              <p className="text-slate-900 text-sm font-extrabold font-display">{course.title} — Details</p>
-            </div>
-          </div>
-
-          {/* Right side aligned widgets: Unified Search, Notification Bell, and Profile */}
-          <div className="flex items-center gap-4 self-end lg:self-auto">
-            <div className="relative group">
-              <Search className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-slate-900 transition-colors" />
-              <input 
-                type="text"
-                placeholder="Search courses or modules..."
-                className="pl-10 pr-4 py-2 bg-white border border-slate-200 rounded-xl text-xs font-bold focus:outline-none focus:bg-slate-50 transition-all placeholder:text-slate-400 w-48 sm:w-64 shadow-none font-sans"
-              />
-            </div>
-            <button className="p-2 text-slate-900 hover:bg-slate-50 rounded-xl transition-all relative border border-slate-200 bg-white">
-              <Bell className="w-4 h-4" />
-              <span className="absolute top-1 right-1 w-2 h-2 bg-primary rounded-full border border-white"></span>
-            </button>
-            <div className="relative shrink-0 select-none cursor-pointer">
-              <div className="w-9 h-9 rounded-full p-[2px] bg-white border border-slate-200 hover:border-slate-400 transition-all flex items-center justify-center">
-                <img 
-                  src={`https://api.dicebear.com/7.x/initials/svg?seed=${user.name}&backgroundColor=111217,c3f53c&fontSize=40&fontWeight=700`} 
-                  alt="Profile" 
-                  className="w-full h-full rounded-full object-cover" 
-                  onClick={() => onNavigate('/settings')}
-                />
-              </div>
-              <div className="absolute -top-1.5 -right-1.5 bg-slate-900 text-primary font-black text-[8px] px-1.5 py-0.5 rounded-full font-mono border border-slate-900">
-                30%
-              </div>
-            </div>
-          </div>
-        </div>
+      <div className="pb-16 max-w-[1400px] mx-auto w-full text-qg-ink font-sans flex flex-col gap-5 relative">
 
         {/* ── COURSE BREADCRUMBS ── */}
-        <div className="flex items-center gap-2 text-xs font-semibold text-slate-400 font-mono uppercase tracking-wider -mt-2">
-          <span className="hover:text-slate-700 cursor-pointer" onClick={() => onNavigate('/courses')}>My Courses</span>
+        <div className="flex items-center gap-2 text-xs font-medium text-qg-muted">
+          <button type="button" className="hover:text-qg-ink cursor-pointer" onClick={() => onNavigate('/courses')}>My Courses</button>
           <ChevronRight className="w-3.5 h-3.5" />
-          <span className="text-slate-800 font-black">{course.title}</span>
+          <span className="text-qg-ink font-semibold truncate">{course.title}</span>
         </div>
 
         {/* ── HEADER DETAILS GRID (Thumbnail + Title + Plan CTAs) ── */}
@@ -602,7 +560,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
             <div>
               <div className="flex justify-between items-center mb-4">
                 <h3 className="text-xs font-black text-slate-400 uppercase tracking-[0.2em] font-mono leading-none">Today's Plan</h3>
-                <span className="text-xs font-bold text-slate-800 font-sans bg-[#f4fae8] border border-[#d6f0a0] px-2 py-0.5 rounded-lg">Day {currentDay} of {totalModules}</span>
+                <span className="text-xs font-bold text-slate-800 font-sans bg-[#EDF1E8] border border-[#CED4B8] px-2 py-0.5 rounded-lg">Day {currentDay} of {totalModules}</span>
               </div>
               <h4 className="text-[15px] font-extrabold text-slate-900 mb-1 leading-snug">{currentModule?.title || 'Lists, Tuples & Sets'}</h4>
               <p className="text-xs text-slate-500 font-medium leading-relaxed">
@@ -738,7 +696,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
                           isInProgress 
                             ? 'border-[#d0d7fe] bg-[#f0f3fe]/40 shadow-[0_8px_30px_rgba(0,0,0,0.015)]' 
                             : isCompleted 
-                              ? 'border-[#d6f0a0]/60 bg-[#f4fae8]/30 hover:bg-[#f4fae8]/50' 
+                              ? 'border-[#CED4B8]/60 bg-[#EDF1E8]/30 hover:bg-[#EDF1E8]/50' 
                               : 'border-slate-100/70 bg-slate-50/45 opacity-60'
                         }`}
                       >
@@ -750,7 +708,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
                           <div className="flex items-center gap-3.5 min-w-0">
                             {/* Day indicator / status check */}
                             {isCompleted ? (
-                              <div className="w-6 h-6 rounded-full bg-[#f4fae8] border border-[#d6f0a0] flex items-center justify-center shrink-0">
+                              <div className="w-6 h-6 rounded-full bg-[#EDF1E8] border border-[#CED4B8] flex items-center justify-center shrink-0">
                                 <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
                               </div>
                             ) : isInProgress ? (
@@ -782,7 +740,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
 
                             {/* Badge */}
                             {isCompleted ? (
-                              <span className="text-[8px] font-mono font-black text-emerald-800 bg-[#f4fae8] border border-[#d6f0a0] px-2.5 py-0.5 rounded-full uppercase tracking-wider">Completed</span>
+                              <span className="text-[8px] font-mono font-black text-emerald-800 bg-[#EDF1E8] border border-[#CED4B8] px-2.5 py-0.5 rounded-full uppercase tracking-wider">Completed</span>
                             ) : isInProgress ? (
                               <span className="text-[8px] font-mono font-black text-indigo-800 bg-[#f0f3fe] border border-[#d0d7fe] px-2.5 py-0.5 rounded-full uppercase tracking-wider">In Progress</span>
                             ) : (
@@ -910,7 +868,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
                         ch.status === 'active' 
                           ? 'border-slate-900 shadow-sm bg-white' 
                           : ch.status === 'completed' 
-                            ? 'border-slate-100 bg-[#f4fae8]/20' 
+                            ? 'border-slate-100 bg-[#EDF1E8]/20' 
                             : 'border-slate-100 bg-slate-50/40 opacity-70'
                       }`}
                     >
@@ -926,7 +884,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
                       <div className="flex items-center gap-3">
                         <span className="text-[10px] font-bold font-mono text-slate-450 uppercase">{ch.duration}</span>
                         {ch.status === 'completed' ? (
-                          <span className="text-[8px] font-mono font-black text-emerald-800 bg-[#f4fae8] border border-[#d6f0a0] px-2 py-0.5 rounded-full uppercase tracking-wider">Completed</span>
+                          <span className="text-[8px] font-mono font-black text-emerald-800 bg-[#EDF1E8] border border-[#CED4B8] px-2 py-0.5 rounded-full uppercase tracking-wider">Completed</span>
                         ) : ch.status === 'active' ? (
                           <span className="text-[8px] font-mono font-black text-indigo-800 bg-[#f0f3fe] border border-[#d0d7fe] px-2 py-0.5 rounded-full uppercase tracking-wider">Active</span>
                         ) : (
@@ -952,7 +910,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
                       qz.status === 'active' 
                         ? 'border-slate-900 shadow-sm bg-white' 
                         : qz.status === 'completed' 
-                          ? 'border-slate-100 bg-[#f4fae8]/20' 
+                          ? 'border-slate-100 bg-[#EDF1E8]/20' 
                           : 'border-slate-100 bg-slate-50/40 opacity-70'
                     }`}>
                       <div className="flex items-center gap-3">
@@ -962,7 +920,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
                       <div className="flex items-center gap-4">
                         <span className="text-[10px] font-bold font-mono text-slate-455 uppercase">Score: {qz.score}</span>
                         {qz.status === 'completed' ? (
-                          <span className="text-[8px] font-mono font-black text-emerald-800 bg-[#f4fae8] border border-[#d6f0a0] px-2 py-0.5 rounded-full uppercase tracking-wider">Passed</span>
+                          <span className="text-[8px] font-mono font-black text-emerald-800 bg-[#EDF1E8] border border-[#CED4B8] px-2 py-0.5 rounded-full uppercase tracking-wider">Passed</span>
                         ) : qz.status === 'active' ? (
                           <button 
                             onClick={() => onNavigate(`/quiz?course_id=${courseId}&module_id=${qz.moduleId}`)}
@@ -993,7 +951,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
                       ch.status === 'active' 
                         ? 'border-slate-900 shadow-sm bg-white' 
                         : ch.status === 'completed' 
-                          ? 'border-slate-100 bg-[#f4fae8]/20' 
+                          ? 'border-slate-100 bg-[#EDF1E8]/20' 
                           : 'border-slate-100 bg-slate-50/40 opacity-70'
                     }`}>
                       <div className="flex items-center gap-3">
@@ -1007,7 +965,7 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
                           {ch.diff}
                         </span>
                         {ch.status === 'completed' ? (
-                          <span className="text-[8px] font-mono font-black text-emerald-800 bg-[#f4fae8] border border-[#d6f0a0] px-2 py-0.5 rounded-full uppercase tracking-wider">Passed</span>
+                          <span className="text-[8px] font-mono font-black text-emerald-800 bg-[#EDF1E8] border border-[#CED4B8] px-2 py-0.5 rounded-full uppercase tracking-wider">Passed</span>
                         ) : ch.status === 'active' ? (
                           <button 
                             onClick={() => onNavigate(`/lab?course_id=${courseId}&module_id=${ch.moduleId}`)}
@@ -1304,12 +1262,12 @@ export const CourseDetailScreen: React.FC<CourseDetailScreenProps> = ({ onNaviga
               <div className="border border-slate-200/60 rounded-2xl p-4 bg-slate-50/50 space-y-3 font-sans text-xs font-semibold text-slate-650">
                 <div className="flex items-center justify-between pb-2.5 border-b border-slate-100/50">
                   <span className="flex items-center gap-2.5">
-                    <div className={`w-5 h-5 rounded-full flex items-center justify-center ${dynamicCourse && completedModules >= currentDay ? 'bg-[#f4fae8] border border-[#d6f0a0]' : 'border border-slate-300 bg-white'}`}>
+                    <div className={`w-5 h-5 rounded-full flex items-center justify-center ${dynamicCourse && completedModules >= currentDay ? 'bg-[#EDF1E8] border border-[#CED4B8]' : 'border border-slate-300 bg-white'}`}>
                       <CheckCircle2 className="w-3 h-3 text-emerald-600 shrink-0" />
                     </div>
                     Video Lecture Learning
                   </span>
-                  <span className={`text-[9px] font-mono px-2 py-0.5 rounded-md uppercase ${dynamicCourse && completedModules >= currentDay ? 'text-emerald-700 bg-[#f4fae8] border border-[#d6f0a0]' : 'text-indigo-700 bg-[#f0f3fe] border border-[#d0d7fe]'}`}>{dynamicCourse && completedModules >= currentDay ? 'Done' : 'In Progress'}</span>
+                  <span className={`text-[9px] font-mono px-2 py-0.5 rounded-md uppercase ${dynamicCourse && completedModules >= currentDay ? 'text-emerald-700 bg-[#EDF1E8] border border-[#CED4B8]' : 'text-indigo-700 bg-[#f0f3fe] border border-[#d0d7fe]'}`}>{dynamicCourse && completedModules >= currentDay ? 'Done' : 'In Progress'}</span>
                 </div>
                 <div className="flex items-center justify-between pb-2.5 border-b border-slate-100/50">
                   <span className="flex items-center gap-2.5">

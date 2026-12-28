@@ -4,6 +4,7 @@ import { DashboardLayout } from '../components/Layout/DashboardLayout';
 import { User } from '../types';
 import { useAuth } from '../services/authContext';
 import { examsAPI } from '../services/apiService';
+import { PageSkeleton } from '../components/ui';
 import { 
   TrendingUp, Users, BookOpen, Activity, ChevronDown, Download, 
   Share2, FileText, AlertTriangle, CheckCircle, Search, Filter,
@@ -45,12 +46,7 @@ export const FacultyAnalyticsScreen: React.FC<FacultyAnalyticsProps> = ({ onNavi
   if (loading) {
     return (
       <DashboardLayout currentUser={facultyUser} onNavigate={onNavigate} currentPath="/faculty-analytics">
-        <div className="flex items-center justify-center h-[60vh]">
-          <div className="flex flex-col items-center gap-4">
-            <Loader2 className="w-10 h-10 text-indigo-600 animate-spin" />
-            <p className="text-slate-500 font-medium italic">Crunching the numbers...</p>
-          </div>
-        </div>
+        <PageSkeleton />
       </DashboardLayout>
     );
   }
@@ -64,8 +60,8 @@ export const FacultyAnalyticsScreen: React.FC<FacultyAnalyticsProps> = ({ onNavi
         {/* Header */}
         <div className="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div>
-                <h1 className="text-3xl md:text-4xl font-black text-slate-900 tracking-tight">Teaching Analytics</h1>
-                <p className="text-sm text-slate-500 mt-1 font-medium italic">Real-time insights into student performance and proctoring integrity.</p>
+                <h1 className="font-display text-[32px] font-medium text-qg-ink tracking-tight leading-tight">Analytics</h1>
+                <p className="text-[13px] text-qg-muted mt-0.5">Student performance and proctoring summary across your exams.</p>
             </div>
             
             <div className="flex items-center gap-3">

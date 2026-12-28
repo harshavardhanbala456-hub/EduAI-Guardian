@@ -1,88 +1,77 @@
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { BrandMark } from './Layout/Sidebar';
+import { ThemeToggle } from './ui/ThemeToggle';
 
 interface AuthLayoutProps {
   children: React.ReactNode;
-  imageSrc: string;
-  testimonialQuote: string;
-  testimonialAuthor: string;
+  headline?: string;
+  subline?: string;
 }
 
+/**
+ * Oura-derived editorial warm-paper authentication layout.
+ * Deep Forest left panel with Newsreader serif typography + Warm Linen paper form side.
+ */
 export const AuthLayout: React.FC<AuthLayoutProps> = ({
   children,
-  imageSrc,
-  testimonialQuote,
-  testimonialAuthor
+  headline = 'Calm focus for learning. Integrity for every exam.',
+  subline = 'Courses, study notes, speaking practice, and dual-camera exam proctoring inside one quiet workspace.',
 }) => {
   return (
-    <div className="flex flex-col md:flex-row min-h-screen w-full bg-[#FAFAFA]">
-      
-      {/* Mobile: Image Area (Top) */}
-      <div className="md:hidden w-full h-32 relative overflow-hidden bg-slate-900 shrink-0">
-        <img 
-          src={imageSrc} 
-          alt="Learning" 
-          className="w-full h-full object-cover opacity-60"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#FAFAFA] to-transparent"></div>
-        <div className="absolute top-6 left-6 flex items-center gap-2">
-            <div className="bg-white/10 backdrop-blur-md p-1.5 rounded-lg border border-white/20">
-                <Sparkles className="w-5 h-5 text-white" />
-            </div>
-            <span className="text-lg font-bold text-white tracking-tight">QuantumGuard</span>
+    <div className="min-h-screen qg-canvas-student flex flex-col">
+      <header className="px-6 py-4 flex items-center justify-between">
+        <div className="flex items-center gap-2.5">
+          <BrandMark size={30} />
+          <span className="font-display text-lg font-medium tracking-tight text-qg-ink">
+            QuantumGuard
+          </span>
         </div>
-      </div>
+        <ThemeToggle />
+      </header>
 
-      {/* Left Panel: Form */}
-      <div className="w-full md:w-[45%] lg:w-[40%] flex flex-col p-6 md:p-12 lg:p-16 justify-center overflow-y-auto">
-        <div className="max-w-[420px] mx-auto w-full">
-          {/* Logo (Desktop Only) */}
-          <div className="hidden md:flex items-center gap-2 mb-12">
-            <div className="bg-primary/10 p-2 rounded-xl">
-                <Sparkles className="w-6 h-6 text-primary" />
+      <main className="flex-1 flex items-center justify-center px-4 pb-10 pt-2">
+        <div className="w-full max-w-[980px] grid grid-cols-1 lg:grid-cols-12 rounded-shell bg-qg-surface border border-qg-line shadow-qg-shell overflow-hidden">
+          {/* Oura Deep Forest editorial panel */}
+          <div className="hidden lg:flex lg:col-span-5 flex-col justify-between p-10 bg-[#224228] text-[#F7F1E8] relative overflow-hidden">
+            <div
+              aria-hidden="true"
+              className="absolute -top-24 -right-20 w-72 h-72 rounded-full bg-[#3D6B46]/50 blur-3xl pointer-events-none"
+            />
+            <div
+              aria-hidden="true"
+              className="absolute -bottom-24 -left-20 w-64 h-64 rounded-full bg-[#AF751B]/20 blur-3xl pointer-events-none"
+            />
+
+            <div className="relative z-10">
+              <span className="inline-flex items-center px-3 py-1 rounded-full bg-white/10 border border-white/15 text-[11px] font-medium tracking-wide text-[#E5E0D5]">
+                Academic Workspace
+              </span>
+              <h2 className="font-display text-[32px] font-normal leading-[1.18] tracking-tight text-[#FAF6EF] mt-7">
+                {headline}
+              </h2>
+              <p className="text-[13.5px] text-[#D7D2C6] mt-4 leading-relaxed">
+                {subline}
+              </p>
             </div>
-            <span className="text-xl font-bold text-slate-800 tracking-tight">QuantumGuard</span>
+
+            <div className="relative z-10 border-t border-white/15 pt-5 space-y-2.5 text-[13px] text-[#ECE7DC]">
+              <div className="flex items-center gap-2.5">
+                <span className="w-2 h-2 rounded-full bg-[#DDAA61] shrink-0" />
+                <span>AI courses, OCR smart notes &amp; practice labs</span>
+              </div>
+              <div className="flex items-center gap-2.5">
+                <span className="w-2 h-2 rounded-full bg-[#9BC49C] shrink-0" />
+                <span>Verified dual-camera live exam proctoring</span>
+              </div>
+            </div>
           </div>
 
-          {/* Content */}
-          <div className="animate-slide-up">
-            {children}
+          {/* Warm crisp form panel */}
+          <div className="lg:col-span-7 p-7 sm:p-11 flex flex-col justify-center bg-qg-surface">
+            <div className="max-w-[390px] w-full mx-auto qg-page-enter">{children}</div>
           </div>
         </div>
-      </div>
-
-      {/* Right Panel: Image & Testimonial (Desktop) */}
-      <div className="hidden md:block w-[55%] lg:w-[60%] relative overflow-hidden bg-slate-900">
-        {/* Background Image with Parallax Effect */}
-        <div 
-          className="absolute inset-0 w-full h-full bg-cover bg-center transition-transform duration-[20s] ease-in-out hover:scale-110"
-          style={{ backgroundImage: `url(${imageSrc})` }}
-        ></div>
-        
-        {/* Sophisticated Gradient Overlay */}
-        <div className="absolute inset-0 bg-gradient-to-tr from-primary/40 via-slate-900/60 to-slate-900/40 mix-blend-multiply"></div>
-        <div className="absolute inset-0 bg-gradient-to-t from-slate-900 via-transparent to-transparent opacity-90"></div>
-
-        {/* Testimonial Content */}
-        <div className="absolute bottom-0 left-0 w-full p-12 lg:p-16 z-10">
-          <blockquote className="max-w-2xl">
-            <p className="text-white text-xl lg:text-2xl font-medium leading-relaxed mb-6 font-sans tracking-tight">
-              "{testimonialQuote}"
-            </p>
-            <footer className="flex items-center gap-4">
-              <div className="w-10 h-10 rounded-full bg-white/20 backdrop-blur-sm border border-white/30 flex items-center justify-center text-white font-bold text-sm">
-                {testimonialAuthor.charAt(0)}
-              </div>
-              <div>
-                <cite className="text-white font-semibold not-italic block tracking-wide">
-                  {testimonialAuthor}
-                </cite>
-                <span className="text-slate-300 text-sm">Student at QuantumGuard</span>
-              </div>
-            </footer>
-          </blockquote>
-        </div>
-      </div>
+      </main>
     </div>
   );
 };

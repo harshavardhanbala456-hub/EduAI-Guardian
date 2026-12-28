@@ -4,7 +4,9 @@ import { DashboardLayout } from '../components/Layout/DashboardLayout';
 import { User } from '../types';
 import { useAuth } from '../services/authContext';
 import { toAppRole } from '../services/roles';
-import { examsAPI } from '../services/apiService';
+import { examsAPI, resolveApiUrl } from '../services/apiService';
+import { PageSkeleton, Pagination } from '../components/ui';
+import { usePagination } from '../hooks/usePagination';
 import { 
   Download, Calendar, ChevronDown, Users, Clock, Award, 
   CheckCircle, AlertTriangle, Search, Filter, MoreHorizontal,
@@ -93,13 +95,20 @@ export const ExamAnalyticsScreen: React.FC<ExamAnalyticsProps> = ({ onNavigate }
     }
   };
 
+  const allStudents: any[] = examData?.students || [];
+  const q = searchQuery.trim().toLowerCase();
+  const filteredStudents = allStudents.filter(
+    (s: any) =>
+      !q ||
+      (s.name || '').toLowerCase().includes(q) ||
+      (s.email || '').toLowerCase().includes(q)
+  );
+  const studentPager = usePagination(filteredStudents, 10, searchQuery);
+
   if (loading) {
     return (
       <DashboardLayout currentUser={facultyUser} onNavigate={onNavigate} currentPath="/reports">
-        <div className="flex flex-col items-center justify-center min-h-[60vh]">
-          <div className="w-12 h-12 border-4 border-indigo-600 border-t-transparent rounded-full animate-spin mb-4"></div>
-          <p className="text-slate-500 font-bold uppercase tracking-widest text-xs">Aggregating Intelligence...</p>
-        </div>
+        <PageSkeleton />
       </DashboardLayout>
     );
   }
@@ -108,26 +117,22 @@ export const ExamAnalyticsScreen: React.FC<ExamAnalyticsProps> = ({ onNavigate }
     return (
       <DashboardLayout currentUser={facultyUser} onNavigate={onNavigate} currentPath="/reports">
         <div className="max-w-2xl mx-auto py-20 text-center">
-          <div className="w-20 h-20 bg-slate-100 rounded-2xl flex items-center justify-center mx-auto mb-6">
-            <Search className="w-10 h-10 text-slate-300" />
+          <div className="w-16 h-16 bg-qg-mutedSurface border border-qg-line rounded-2xl flex items-center justify-center mx-auto mb-5">
+            <Search className="w-7 h-7 text-qg-faint" />
           </div>
-          <h2 className="text-2xl font-black text-slate-900 mb-2">No Exam Selected</h2>
-          <p className="text-slate-500 mb-8">Please select an exam from the dashboard to view its detailed analytical report.</p>
-          <button 
+          <h2 className="font-display text-2xl font-medium text-qg-ink mb-2">No exam selected</h2>
+          <p className="text-sm text-qg-muted mb-6">Choose an exam from the Exams list to open its full report.</p>
+          <button
+            type="button"
             onClick={() => onNavigate('/faculty-exams')}
-            className="px-8 py-4 bg-indigo-600 text-white rounded-xl font-bold hover:bg-indigo-700 transition-all"
+            className="px-6 py-2.5 bg-qg-forest text-white rounded-full text-sm font-medium hover:bg-qg-forest/90 transition-colors cursor-pointer"
           >
-            Go to Exams
+            Open exams
           </button>
         </div>
       </DashboardLayout>
     );
   }
-
-  const filteredStudents = examData.students.filter((s: any) => 
-    s.name.toLowerCase().includes(searchQuery.toLowerCase()) || 
-    s.email.toLowerCase().includes(searchQuery.toLowerCase())
-  );
 
   return (
     <DashboardLayout currentUser={facultyUser} onNavigate={onNavigate} currentPath="/reports">
@@ -233,7 +238,7 @@ export const ExamAnalyticsScreen: React.FC<ExamAnalyticsProps> = ({ onNavigate }
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
-                        {filteredStudents.map((student: any) => (
+                        {studentPager.pageItems.map((student: any) => (
                             <tr key={student.id} className="hover:bg-slate-50/80 transition-all group">
                                 <td className="px-8 py-6">
                                   <div className="flex flex-col">
@@ -328,12 +333,16 @@ export const ExamAnalyticsScreen: React.FC<ExamAnalyticsProps> = ({ onNavigate }
                     </tbody>
                 </table>
             </div>
-            <div className="p-6 border-t border-slate-100 bg-slate-50/30 flex justify-between items-center text-xs font-black uppercase tracking-[0.1em] text-slate-400">
-                <span>Showing {filteredStudents.length} Students Identified</span>
-                <div className="flex gap-4">
-                  <button className="hover:text-indigo-600 transition-colors cursor-pointer">Previous Batch</button>
-                  <button className="hover:text-indigo-600 transition-colors cursor-pointer">Next Batch</button>
-                </div>
+            <div className="px-6 pb-5">
+              <Pagination
+                currentPage={studentPager.currentPage}
+                totalItems={studentPager.totalItems}
+                pageSize={studentPager.pageSize}
+                onPageChange={studentPager.setPage}
+                onPageSizeChange={studentPager.setPageSize}
+                pageSizeOptions={[10, 20, 50]}
+                itemLabel="students"
+              />
             </div>
         </div>
 
@@ -363,8 +372,8 @@ export const ExamAnalyticsScreen: React.FC<ExamAnalyticsProps> = ({ onNavigate }
                 <div className="space-y-6 relative z-10">
                   <div className="flex justify-between items-center p-5 bg-white/5 rounded-2xl border border-white/10 hover:bg-white/10 transition-colors cursor-default">
                     <div>
-                      <h4 className="font-black uppercase tracking-widest text-[10px] text-indigo-400 mb-1">Top Violation Type</h4>
-                      <p className="text-xl font-black">{examData.summary.total_violations > 0 ? "Multiple Faces" : "None Detected"}</p>
+                      <h4 className="font-semibold text-xs text-qg-amber-soft mb-1">Recorded Violations</h4>
+                      <p className="text-xl font-semibold tabular-nums">{examData.summary.total_violations > 0 ? `${examData.summary.total_violations} total flags` : 'None recorded'}</p>
                     </div>
                     <AlertTriangle className="w-8 h-8 text-amber-400" />
                   </div>
@@ -560,8 +569,8 @@ const StudentAuditModal = ({ student, examThreshold, onClose, onBlock, onUnblock
                 ) : (
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     {violations.map((v: any, i: number) => {
-                      const imgUrl = v.evidence_screenshot ? 
-                        (v.evidence_screenshot.startsWith('http') ? v.evidence_screenshot : `http://localhost:8000${v.evidence_screenshot}`) 
+                      const imgUrl = v.evidence_screenshot
+                        ? resolveApiUrl(v.evidence_screenshot)
                         : null;
                       return (
                       <div key={i} className="group bg-white border border-slate-100 rounded-[2.5rem] p-6 hover:border-indigo-200 hover:shadow-2xl hover:shadow-indigo-50/50 transition-all duration-500 relative flex flex-col md:flex-row gap-8 items-center overflow-hidden">

@@ -155,9 +155,24 @@ SIMPLE_JWT = {
     'BLACKLIST_AFTER_ROTATION': True,
 }
 
-# CORS settings - allow all for development
-CORS_ALLOW_ALL_ORIGINS = True
+# Reverse proxy HTTPS awareness (Cloudflare Tunnel / Vercel hybrid setup)
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+USE_X_FORWARDED_HOST = True
+
+# CORS settings - supports local Vite dev, Vercel production/preview, and Cloudflare Tunnel
+CORS_ALLOW_ALL_ORIGINS = config('CORS_ALLOW_ALL_ORIGINS', default=DEBUG, cast=bool)
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r'^https://.*\.vercel\.app$',
+    r'^https://.*\.trycloudflare\.com$',
+    r'^https://.*\.lhr\.life$',
+    r'^https://.*\.serveousercontent\.com$',
+]
 CORS_ALLOW_CREDENTIALS = True
+CSRF_TRUSTED_ORIGINS = config(
+    'CSRF_TRUSTED_ORIGINS',
+    default='http://localhost:3000,http://127.0.0.1:3000,https://*.vercel.app,https://*.trycloudflare.com,https://*.lhr.life,https://*.serveousercontent.com',
+    cast=lambda v: [s.strip() for s in v.split(',') if s.strip()],
+)
 CORS_ALLOW_HEADERS = [
     'accept',
     'accept-encoding',
