@@ -319,7 +319,7 @@ export const FacultyAnalyticsScreen: React.FC<FacultyAnalyticsProps> = ({ onNavi
         {/* Export Footer */}
         <div className="pt-12 border-t border-slate-200 flex flex-col md:flex-row gap-4 justify-between items-center">
             <p className="text-xs text-slate-400 font-bold uppercase tracking-widest italic">
-                Cloud Analytics Engine v4.2 • Secured with QuantumGuard Proctoring
+                Cloud Analytics Engine v4.2 • Secured with EduAI-Guardian Proctoring
             </p>
             <div className="flex gap-4">
                 <button className="flex items-center justify-center gap-2 px-6 py-3 bg-white border border-slate-200 rounded-2xl text-xs font-black text-slate-600 hover:bg-slate-50 transition-all shadow-sm uppercase tracking-widest">

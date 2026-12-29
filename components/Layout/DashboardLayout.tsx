@@ -96,7 +96,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
             <div className="max-w-[1520px] mx-auto w-full min-w-0 qg-page-enter">{children}</div>
           </main>
           <footer className="px-5 py-3 border-t border-qg-line flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-qg-muted">
-            <span>QuantumGuard · {new Date().getFullYear()}</span>
+            <span>EduAI-Guardian · {new Date().getFullYear()}</span>
             <div className="flex items-center gap-4">
               <button type="button" onClick={() => onNavigate('/settings')} className="hover:text-qg-ink transition-colors cursor-pointer">
                 Settings
@@ -154,7 +154,7 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
               <div className="max-w-[1440px] mx-auto w-full min-w-0 qg-page-enter">{children}</div>
             </main>
             <footer className="px-5 py-3 border-t border-qg-line bg-qg-surface/70 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11.5px] text-qg-muted">
-              <span>QuantumGuard · {new Date().getFullYear()}</span>
+              <span>EduAI-Guardian · {new Date().getFullYear()}</span>
               <div className="flex items-center gap-4">
                 <button type="button" onClick={() => onNavigate('/settings')} className="hover:text-qg-ink transition-colors cursor-pointer">
                   Settings
@@ -196,7 +196,7 @@ const StudentInnerNav: React.FC<{ currentPath: string; onNavigate: (path: string
     >
       <div className="px-2 pb-3 flex items-center">
         <span className="font-display text-[15px] font-bold tracking-tight text-qg-ink uppercase">
-          QuantumGuard
+          EduAI-Guardian
         </span>
       </div>
 

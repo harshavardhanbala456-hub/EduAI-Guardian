@@ -118,7 +118,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onNavigate }) => {
       </form>
 
       <p className="text-center mt-7 text-[13px] text-qg-muted">
-        New to QuantumGuard?{' '}
+        New to EduAI-Guardian?{' '}
         <button
           type="button"
           onClick={() => onNavigate('/register')}

@@ -23,7 +23,7 @@ export const AuthLayout: React.FC<AuthLayoutProps> = ({
         <div className="flex items-center gap-2.5">
           <BrandMark size={30} />
           <span className="font-display text-lg font-medium tracking-tight text-qg-ink">
-            QuantumGuard
+            EduAI-Guardian
           </span>
         </div>
         <ThemeToggle />

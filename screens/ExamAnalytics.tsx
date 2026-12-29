@@ -622,7 +622,7 @@ const StudentAuditModal = ({ student, examThreshold, onClose, onBlock, onUnblock
                            </h4>
                            
                            <p className="text-sm font-medium text-slate-500 leading-relaxed p-4 bg-slate-50 rounded-2xl border border-slate-100">
-                             This anomaly triggered an automatic flag by the QuantumGuard AI proctoring engine. Severity rating indicated as <strong className="uppercase">{v.severity}</strong>.
+                             This anomaly triggered an automatic flag by the EduAI-Guardian AI proctoring engine. Severity rating indicated as <strong className="uppercase">{v.severity}</strong>.
                            </p>
                         </div>
                       </div>

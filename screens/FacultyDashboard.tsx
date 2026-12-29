@@ -178,7 +178,7 @@ export const FacultyDashboardScreen: React.FC<FacultyDashboardProps> = ({ onNavi
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `quantumguard-overview-${new Date().toISOString().slice(0, 10)}.json`;
+    a.download = `eduai-guardian-overview-${new Date().toISOString().slice(0, 10)}.json`;
     a.click();
     URL.revokeObjectURL(url);
   };

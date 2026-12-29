@@ -170,7 +170,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <button
           type="button"
           onClick={() => handleNav('/dashboard')}
-          aria-label="QuantumGuard home"
+          aria-label="EduAI-Guardian home"
           className="w-9 h-9 rounded-full bg-qg-surface border border-qg-line shadow-qg-pill flex items-center justify-center hover:border-qg-line-strong transition-colors cursor-pointer"
         >
           <BrandMark size={24} />
@@ -215,7 +215,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <aside className="hidden lg:flex flex-col w-[224px] shrink-0 bg-qg-sidebar border-r border-qg-line py-4 px-3 select-none">
           <div className="px-2 pb-3 flex items-center justify-between">
             <span className="font-display text-[15px] font-bold tracking-tight text-qg-ink uppercase">
-              QuantumGuard
+              EduAI-Guardian
             </span>
           </div>
 
@@ -293,12 +293,12 @@ export const Sidebar: React.FC<SidebarProps> = ({
           type="button"
           onClick={() => handleNav('/faculty-dashboard')}
           className="flex items-center gap-2.5 cursor-pointer"
-          aria-label="QuantumGuard Faculty home"
+          aria-label="EduAI-Guardian Faculty home"
         >
           <BrandMark size={28} />
           {isOpen && (
             <span className="font-display text-[15px] font-bold tracking-tight text-qg-ink truncate">
-              QuantumGuard
+              EduAI-Guardian
             </span>
           )}
         </button>
@@ -377,7 +377,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           <div className="flex items-center justify-between pb-4 border-b border-qg-line">
             <div className="flex items-center gap-2.5">
               <BrandMark size={28} />
-              <span className="font-display text-[15px] font-bold text-qg-ink">QuantumGuard</span>
+              <span className="font-display text-[15px] font-bold text-qg-ink">EduAI-Guardian</span>
             </div>
             <button
               type="button"

@@ -680,7 +680,7 @@ export const MobileCameraPairScreen: React.FC = () => {
             QG
           </div>
           <div>
-            <p className="text-xs font-black tracking-tight font-display">QuantumGuard Mobile Proctor</p>
+            <p className="text-xs font-black tracking-tight font-display">EduAI-Guardian Mobile Proctor</p>
             <p className="text-[10px] text-slate-400 truncate max-w-[180px]">{examTitle}</p>
           </div>
         </div>

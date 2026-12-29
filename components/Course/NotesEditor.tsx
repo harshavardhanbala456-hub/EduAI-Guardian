@@ -110,7 +110,7 @@ export const NotesEditor: React.FC<NotesEditorProps> = ({ courseTitle, moduleTit
     const url = URL.createObjectURL(blob);
     const a = document.createElement('a');
     a.href = url;
-    a.download = `QuantumGuard-Notes-${new Date().toISOString().slice(0,10)}.txt`;
+    a.download = `EduAI-Guardian-Notes-${new Date().toISOString().slice(0,10)}.txt`;
     a.click();
     URL.revokeObjectURL(url);
   };
