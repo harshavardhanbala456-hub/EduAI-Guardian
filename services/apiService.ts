@@ -43,6 +43,16 @@ function clearTokens(): void {
   localStorage.removeItem('access_token');
   localStorage.removeItem('refresh_token');
   localStorage.removeItem('user_data');
+  // Clear cached per-session reference photos so one student's face never lingers on logout
+  try {
+    Object.keys(localStorage).forEach((k) => {
+      if (k.startsWith('proctoring_reference_photo_')) {
+        localStorage.removeItem(k);
+      }
+    });
+  } catch {
+    // ignore storage errors
+  }
 }
 
 function setUserData(user: any): void {

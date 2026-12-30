@@ -1,6 +1,9 @@
 import React, { useEffect, useState } from 'react';
-import { Laptop, ShieldCheck, Trash2, UserCheck, Plus, CheckCircle2, AlertTriangle } from 'lucide-react';
+import { Camera, Laptop, ShieldCheck, Trash2, UserCheck, Plus, CheckCircle2, AlertTriangle } from 'lucide-react';
 import { proctoringAPI } from '../../services/apiService';
+import { useAuth } from '../../services/authContext';
+import { AuthImage, clearAuthImageCache } from '../Proctoring/AuthImage';
+import { FaceIdModal } from '../Proctoring/FaceIdModal';
 import {
   clearStoredDeviceToken,
   getDeviceMetadata,
@@ -9,8 +12,10 @@ import {
 } from '../../services/deviceService';
 
 export const ProctoringSecuritySettings: React.FC = () => {
+  const { refreshUser } = useAuth();
   const [devices, setDevices] = useState<any[]>([]);
   const [faceEnrolled, setFaceEnrolled] = useState<any>(null);
+  const [faceModalOpen, setFaceModalOpen] = useState(false);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState<string | null>(null);
 
@@ -68,7 +73,9 @@ export const ProctoringSecuritySettings: React.FC = () => {
     setBusy(true);
     try {
       await proctoringAPI.deleteFaceIdentity();
+      clearAuthImageCache('student-reference');
       setFaceEnrolled(null);
+      await refreshUser();
       setMessage('Encrypted facial identity securely deleted.');
     } catch (err: any) {
       setMessage(err?.message || 'Failed to delete facial identity.');
@@ -142,30 +149,67 @@ export const ProctoringSecuritySettings: React.FC = () => {
       </div>
 
       {/* Biometric Face Identity */}
-      <div className="border-t border-slate-100 pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-start gap-3">
-          <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${faceEnrolled ? 'bg-emerald-50 text-emerald-600' : 'bg-slate-100 text-slate-400'}`}>
-            {faceEnrolled ? <UserCheck className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
-          </div>
-          <div>
-            <p className="text-sm font-bold text-slate-900">Encrypted Facial Identity</p>
-            <p className="text-xs text-slate-500">
+      <div className="border-t border-qg-line pt-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
+          {faceEnrolled?.reference_image_url ? (
+            <div className="w-12 h-12 rounded-full overflow-hidden border border-qg-line-strong shrink-0 bg-qg-mutedSurface">
+              <AuthImage
+                src={faceEnrolled.reference_image_url}
+                alt="Registered Face ID"
+                className="w-full h-full object-cover"
+                fallback={
+                  <div className="w-full h-full flex items-center justify-center text-qg-mint-ink">
+                    <UserCheck className="w-5 h-5" />
+                  </div>
+                }
+              />
+            </div>
+          ) : (
+            <div className={`w-12 h-12 rounded-full flex items-center justify-center shrink-0 border ${faceEnrolled ? 'bg-qg-mint-tint border-qg-mint-soft text-qg-mint-ink' : 'bg-qg-amber-tint border-qg-amber-soft text-qg-amber-ink'}`}>
+              {faceEnrolled ? <UserCheck className="w-5 h-5" /> : <AlertTriangle className="w-5 h-5" />}
+            </div>
+          )}
+          <div className="min-w-0">
+            <p className="text-sm font-semibold text-qg-ink">Face ID</p>
+            <p className="text-xs text-qg-muted mt-0.5">
               {faceEnrolled
-                ? `Enrolled (${faceEnrolled.model_version}) with explicit consent. Descriptor encrypted at rest.`
-                : 'Not enrolled yet. You can enroll with explicit consent during your next exam security verification.'}
+                ? 'Active and encrypted for exam verification.'
+                : 'Not registered yet. Required before starting proctored exams.'}
             </p>
           </div>
         </div>
-        {faceEnrolled && (
+        <div className="flex items-center gap-2 shrink-0">
           <button
-            onClick={handleDeleteFace}
+            type="button"
+            onClick={() => setFaceModalOpen(true)}
             disabled={busy}
-            className="px-3.5 py-2 rounded-xl border border-red-200 bg-red-50 text-red-700 text-xs font-bold flex items-center gap-1.5 shrink-0"
+            className="px-3.5 py-2 rounded-[10px] bg-qg-forest text-white hover:opacity-95 text-xs font-medium flex items-center gap-1.5 cursor-pointer"
           >
-            <Trash2 className="w-3.5 h-3.5" /> Delete Biometric Data
+            <Camera className="w-3.5 h-3.5" /> {faceEnrolled ? 'Update Face ID' : 'Register Face ID'}
           </button>
-        )}
+          {faceEnrolled && (
+            <button
+              type="button"
+              onClick={handleDeleteFace}
+              disabled={busy}
+              className="px-3 py-2 rounded-[10px] border border-qg-peach-soft bg-qg-peach-tint text-qg-peach-ink text-xs font-medium flex items-center gap-1.5 cursor-pointer"
+            >
+              <Trash2 className="w-3.5 h-3.5" /> Remove
+            </button>
+          )}
+        </div>
       </div>
+
+      <FaceIdModal
+        open={faceModalOpen}
+        isUpdate={Boolean(faceEnrolled)}
+        allowSkip
+        onClose={() => setFaceModalOpen(false)}
+        onSuccess={async () => {
+          setMessage('Face ID saved securely.');
+          await load();
+        }}
+      />
     </section>
   );
 };

@@ -5,6 +5,8 @@ export interface User {
   email: string;
   avatar?: string;
   role?: 'student' | 'faculty' | 'instructor' | 'admin';
+  face_enrolled?: boolean;
+  face_reference_url?: string | null;
 }
 
 export enum ValidationStatus {

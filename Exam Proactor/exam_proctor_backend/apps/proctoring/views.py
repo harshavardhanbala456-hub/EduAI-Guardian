@@ -3517,7 +3517,9 @@ def protected_student_reference(request, student_id):
     path = ident.reference_image.path
     if not os.path.isfile(path):
         raise Http404('Reference file unavailable.')
-    return FileResponse(open(path, 'rb'), content_type='image/jpeg')
+    response = FileResponse(open(path, 'rb'), content_type='image/jpeg')
+    response['Cache-Control'] = 'private, no-store, max-age=0'
+    return response
 
 
 # ─── Audit Logs & Data Retention ─────────────────────────────────────

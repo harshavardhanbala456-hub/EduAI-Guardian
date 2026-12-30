@@ -16,6 +16,8 @@ interface AuthUser {
   institution?: string;
   department?: string;
   profile_picture?: string;
+  face_enrolled?: boolean;
+  face_reference_url?: string | null;
 }
 
 interface AuthContextType {
@@ -64,9 +66,16 @@ export const AuthProvider: React.FC<{ children: React.ReactNode }> = ({ children
   }, []);
 
   const logout = useCallback(() => {
+    try {
+      if (user?.id) {
+        sessionStorage.removeItem(`qg_face_prompt_skipped_${user.id}`);
+      }
+    } catch {
+      // ignore storage errors
+    }
     authAPI.logout();
     setUser(null);
-  }, []);
+  }, [user?.id]);
 
   const refreshUser = useCallback(async () => {
     if (authAPI.isLoggedIn()) {

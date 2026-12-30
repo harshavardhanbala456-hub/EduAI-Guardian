@@ -60,7 +60,34 @@ class UserRegistrationSerializer(serializers.ModelSerializer):
         return user
 
 class UserProfileSerializer(serializers.ModelSerializer):
+    face_enrolled = serializers.SerializerMethodField()
+    face_reference_url = serializers.SerializerMethodField()
+
     class Meta:
         model = User
-        fields = ['id', 'username', 'email', 'first_name', 'last_name', 'role', 'phone', 'profile_picture', 'date_of_birth', 'institution', 'is_verified']
-        read_only_fields = ['id', 'role', 'is_verified']
+        fields = [
+            'id', 'username', 'email', 'first_name', 'last_name', 'role',
+            'phone', 'profile_picture', 'date_of_birth', 'institution',
+            'is_verified', 'face_enrolled', 'face_reference_url',
+        ]
+        read_only_fields = ['id', 'role', 'is_verified', 'face_enrolled', 'face_reference_url']
+
+    def _get_face_identity(self, obj):
+        if not hasattr(obj, '_cached_face_identity'):
+            try:
+                from exam_proctor_backend.apps.proctoring.models import StudentFaceIdentity
+                obj._cached_face_identity = StudentFaceIdentity.objects.filter(student=obj).first()
+            except Exception:
+                obj._cached_face_identity = None
+        return obj._cached_face_identity
+
+    def get_face_enrolled(self, obj):
+        ident = self._get_face_identity(obj)
+        return bool(ident and ident.encrypted_descriptor)
+
+    def get_face_reference_url(self, obj):
+        ident = self._get_face_identity(obj)
+        if ident and ident.reference_image and ident.reference_image.name:
+            ts = int(ident.updated_at.timestamp()) if ident.updated_at else 0
+            return f"/api/proctoring/student-reference/{obj.id}/?v={ts}"
+        return None

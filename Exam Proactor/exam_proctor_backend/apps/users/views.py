@@ -94,8 +94,19 @@ class UserViewSet(viewsets.ModelViewSet):
             return Response({'error': 'Permission denied'}, status=status.HTTP_403_FORBIDDEN)
 
         students = User.objects.filter(role='student').order_by('-date_joined')
+        from exam_proctor_backend.apps.proctoring.models import StudentFaceIdentity
+        face_map = {
+            ident.student_id: ident
+            for ident in StudentFaceIdentity.objects.filter(student__in=students)
+        }
         result = []
         for student in students:
+            ident = face_map.get(student.id)
+            face_enrolled = bool(ident and ident.encrypted_descriptor)
+            face_ref_url = None
+            if ident and ident.reference_image and ident.reference_image.name:
+                ts = int(ident.updated_at.timestamp()) if ident.updated_at else 0
+                face_ref_url = f"/api/proctoring/student-reference/{student.id}/?v={ts}"
             # Get exam enrollments for performance data
             enrollments = ExamEnrollment.objects.filter(student=student)
             avg_val = enrollments.filter(percentage__isnull=False).aggregate(
@@ -133,6 +144,8 @@ class UserViewSet(viewsets.ModelViewSet):
                 'lastActive': student.last_login.strftime('%b %d, %Y') if student.last_login else 'Never',
                 'enrollmentDate': student.date_joined.strftime('%Y-%m-%d') if student.date_joined else '',
                 'avatar': f'https://ui-avatars.com/api/?name={student.username}&background=random',
+                'face_enrolled': face_enrolled,
+                'face_reference_url': face_ref_url,
             })
 
         return Response(result)

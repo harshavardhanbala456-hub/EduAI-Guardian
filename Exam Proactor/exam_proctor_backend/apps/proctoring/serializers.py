@@ -28,17 +28,29 @@ class RegisteredDeviceSerializer(serializers.ModelSerializer):
 
 class StudentFaceIdentitySerializer(serializers.ModelSerializer):
     has_descriptor = serializers.SerializerMethodField()
+    has_reference_image = serializers.SerializerMethodField()
+    reference_image_url = serializers.SerializerMethodField()
 
     class Meta:
         model = StudentFaceIdentity
         fields = [
             'id', 'model_version', 'consent_given', 'consent_timestamp',
-            'has_descriptor', 'enrolled_at', 'updated_at',
+            'has_descriptor', 'has_reference_image', 'reference_image_url',
+            'enrolled_at', 'updated_at',
         ]
         read_only_fields = fields
 
     def get_has_descriptor(self, obj):
         return bool(obj.encrypted_descriptor)
+
+    def get_has_reference_image(self, obj):
+        return bool(obj.reference_image and obj.reference_image.name)
+
+    def get_reference_image_url(self, obj):
+        if obj.reference_image and obj.reference_image.name:
+            ts = int(obj.updated_at.timestamp()) if obj.updated_at else 0
+            return f"/api/proctoring/student-reference/{obj.student_id}/?v={ts}"
+        return None
 
 
 class ProctoringPolicySerializer(serializers.ModelSerializer):

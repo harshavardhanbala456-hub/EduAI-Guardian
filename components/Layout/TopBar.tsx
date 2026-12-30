@@ -5,6 +5,7 @@ import { isFacultyRole } from '../../services/roles';
 import { InitialsAvatar } from '../ui/InitialsAvatar';
 import { ThemeToggle } from '../ui/ThemeToggle';
 import { routeBreadcrumb } from './Sidebar';
+import { useAuth } from '../../services/authContext';
 
 interface TopBarProps {
   onMenuClick: () => void;
@@ -21,8 +22,10 @@ export const TopBar: React.FC<TopBarProps> = ({
   currentUser,
   currentPath = '/dashboard',
 }) => {
+  const { user: authUser } = useAuth();
   const faculty = isFacultyRole(currentUser?.role);
   const displayName = currentUser?.name?.trim() || (faculty ? 'Faculty' : 'Student');
+  const avatarSrc = currentUser?.avatar || authUser?.face_reference_url || null;
   const breadcrumb = routeBreadcrumb(currentPath, faculty);
 
   return (
@@ -108,7 +111,7 @@ export const TopBar: React.FC<TopBarProps> = ({
           aria-label={`Account settings for ${displayName}`}
           className="inline-flex items-center gap-2 rounded-full pl-0.5 pr-1 sm:pr-2 py-0.5 hover:bg-qg-mutedSurface transition-colors cursor-pointer"
         >
-          <InitialsAvatar name={displayName} size="sm" tone={faculty ? 'lavender' : 'sky'} />
+          <InitialsAvatar name={displayName} src={avatarSrc} size="sm" tone={faculty ? 'lavender' : 'sky'} />
           <span className="hidden md:inline text-[13px] font-medium text-qg-ink max-w-[120px] truncate">
             {displayName.split(' ')[0]}
           </span>

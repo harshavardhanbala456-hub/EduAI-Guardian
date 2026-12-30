@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Bell, Lock, LogOut, Mail, Shield, User as UserIcon } from 'lucide-react';
+import { Bell, Camera, Lock, LogOut, Mail, Shield, User as UserIcon } from 'lucide-react';
 import { DashboardLayout } from '../components/Layout/DashboardLayout';
 import {
   Button,
@@ -11,6 +11,7 @@ import {
   Toggle,
 } from '../components/ui';
 import { ProctoringSecuritySettings } from '../components/Settings/ProctoringSecuritySettings';
+import { FaceIdModal } from '../components/Proctoring/FaceIdModal';
 import { User } from '../types';
 import { useAuth } from '../services/authContext';
 import { roleLabel, toAppRole } from '../services/roles';
@@ -31,6 +32,7 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ onNavigate }) => {
   };
 
   const [section, setSection] = useState<'profile' | 'notifications' | 'security'>('profile');
+  const [faceModalOpen, setFaceModalOpen] = useState(false);
   const [savedMsg, setSavedMsg] = useState('');
   const [notifications, setNotifications] = useState({
     emailExams: true,
@@ -66,6 +68,7 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ onNavigate }) => {
               <div className="flex flex-col items-center text-center gap-3 py-2">
                 <InitialsAvatar
                   name={user.name}
+                  src={authUser?.face_reference_url}
                   size="lg"
                   tone={user.role === 'faculty' ? 'lavender' : 'sky'}
                 />
@@ -75,9 +78,27 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ onNavigate }) => {
                   </p>
                   <p className="text-xs text-qg-muted truncate mt-0.5">{user.email}</p>
                 </div>
-                <StatusBadge tone={user.role === 'faculty' ? 'lavender' : 'sky'}>
-                  {roleLabel(authUser?.role)}
-                </StatusBadge>
+                <div className="flex flex-wrap items-center justify-center gap-1.5">
+                  <StatusBadge tone={user.role === 'faculty' ? 'lavender' : 'sky'}>
+                    {roleLabel(authUser?.role)}
+                  </StatusBadge>
+                  {user.role !== 'faculty' && (
+                    <StatusBadge tone={authUser?.face_enrolled ? 'mint' : 'amber'} dot>
+                      {authUser?.face_enrolled ? 'Face ID active' : 'Face ID needed'}
+                    </StatusBadge>
+                  )}
+                </div>
+                {user.role !== 'faculty' && (
+                  <Button
+                    variant={authUser?.face_enrolled ? 'secondary' : 'primary'}
+                    size="sm"
+                    className="mt-1"
+                    leftIcon={<Camera className="w-3.5 h-3.5" />}
+                    onClick={() => setFaceModalOpen(true)}
+                  >
+                    {authUser?.face_enrolled ? 'Update Face ID' : 'Register Face ID'}
+                  </Button>
+                )}
               </div>
             </ShellCard>
 
@@ -209,6 +230,16 @@ export const SettingsScreen: React.FC<SettingsProps> = ({ onNavigate }) => {
           </div>
         </div>
       </div>
+      <FaceIdModal
+        open={faceModalOpen}
+        isUpdate={Boolean(authUser?.face_enrolled)}
+        allowSkip
+        onClose={() => setFaceModalOpen(false)}
+        onSuccess={() => {
+          setSavedMsg('Face ID updated.');
+          window.setTimeout(() => setSavedMsg(''), 2500);
+        }}
+      />
     </DashboardLayout>
   );
 };

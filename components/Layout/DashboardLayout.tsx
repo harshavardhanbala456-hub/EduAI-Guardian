@@ -3,6 +3,7 @@ import { ChevronsUpDown, LogOut, PlusCircle } from 'lucide-react';
 import { Sidebar, FACULTY_NAV, STUDENT_NAV, isNavActive } from './Sidebar';
 import { TopBar } from './TopBar';
 import { CommandItem, CommandPalette } from '../ui/CommandPalette';
+import { FaceIdModal } from '../Proctoring/FaceIdModal';
 import { User } from '../../types';
 import { isFacultyRole } from '../../services/roles';
 import { useAuth } from '../../services/authContext';
@@ -26,9 +27,39 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
     (typeof window !== 'undefined' ? window.location.hash.replace('#', '') : '') ||
     (faculty ? '/faculty-dashboard' : '/dashboard');
 
+  const { user: authUser } = useAuth();
   const [isDesktopOpen, setIsDesktopOpen] = useState<boolean>(() => !faculty);
   const [mobileOpen, setMobileOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
+  const [facePromptOpen, setFacePromptOpen] = useState(false);
+
+  // Prompt unregistered students once per login session to set up Face ID
+  useEffect(() => {
+    if (faculty || !authUser?.id) return;
+    if (authUser.face_enrolled === false) {
+      const skipKey = `qg_face_prompt_skipped_${authUser.id}`;
+      try {
+        if (!sessionStorage.getItem(skipKey)) {
+          setFacePromptOpen(true);
+        }
+      } catch {
+        setFacePromptOpen(true);
+      }
+    } else {
+      setFacePromptOpen(false);
+    }
+  }, [faculty, authUser?.id, authUser?.face_enrolled]);
+
+  const handleDismissFacePrompt = () => {
+    setFacePromptOpen(false);
+    if (authUser?.id) {
+      try {
+        sessionStorage.setItem(`qg_face_prompt_skipped_${authUser.id}`, '1');
+      } catch {
+        // ignore storage errors
+      }
+    }
+  };
 
   // Global Cmd/Ctrl + K quick jump
   useEffect(() => {
@@ -173,6 +204,12 @@ export const DashboardLayout: React.FC<DashboardLayoutProps> = ({
         onClose={() => setSearchOpen(false)}
         items={commandItems}
         onNavigate={onNavigate}
+      />
+
+      <FaceIdModal
+        open={facePromptOpen}
+        allowSkip
+        onClose={handleDismissFacePrompt}
       />
     </div>
   );

@@ -45,6 +45,8 @@ interface Student {
   lastActive: string;
   enrollmentDate: string;
   avatar: string;
+  face_enrolled?: boolean;
+  face_reference_url?: string | null;
 }
 
 type SegmentTab = 'All' | 'Active' | 'Inactive';
@@ -358,7 +360,11 @@ export const StudentManagementScreen: React.FC<StudentManagementProps> = ({ onNa
                         </td>
                         <td className="px-4 py-3.5 min-w-[220px]">
                           <div className="flex items-center gap-3">
-                            <InitialsAvatar name={student.name || student.username} size="sm" />
+                            <InitialsAvatar
+                              name={student.name || student.username}
+                              src={student.face_reference_url}
+                              size="sm"
+                            />
                             <div className="min-w-0">
                               <p className="font-medium text-qg-ink truncate">{student.name || student.username}</p>
                               <p className="text-xs text-qg-muted truncate">{student.email}</p>
@@ -483,19 +489,29 @@ export const StudentManagementScreen: React.FC<StudentManagementProps> = ({ onNa
           {activeProfile && (
             <div className="space-y-5">
               <div className="flex items-center gap-3.5">
-                <InitialsAvatar name={activeProfile.name || activeProfile.username} size="lg" />
-                <div>
-                  <p className="font-display text-lg font-medium text-qg-ink">{activeProfile.name}</p>
+                <InitialsAvatar
+                  name={activeProfile.name || activeProfile.username}
+                  src={activeProfile.face_reference_url}
+                  size="lg"
+                />
+                <div className="min-w-0">
+                  <p className="font-display text-lg font-medium text-qg-ink truncate">{activeProfile.name}</p>
                   <p className="text-xs text-qg-muted">@{activeProfile.username}</p>
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="grid grid-cols-3 gap-3 text-sm">
                 <div className="p-3.5 rounded-tile bg-qg-mutedSurface/60 border border-qg-line">
                   <p className="text-xs text-qg-muted">Status</p>
                   <p className="font-medium text-qg-ink mt-1">{activeProfile.status}</p>
                 </div>
                 <div className="p-3.5 rounded-tile bg-qg-mutedSurface/60 border border-qg-line">
-                  <p className="text-xs text-qg-muted">Average grade</p>
+                  <p className="text-xs text-qg-muted">Face ID</p>
+                  <p className={`font-medium mt-1 ${activeProfile.face_enrolled ? 'text-qg-mint-ink' : 'text-qg-amber-ink'}`}>
+                    {activeProfile.face_enrolled ? 'Registered' : 'Pending'}
+                  </p>
+                </div>
+                <div className="p-3.5 rounded-tile bg-qg-mutedSurface/60 border border-qg-line">
+                  <p className="text-xs text-qg-muted">Grade</p>
                   <p className="font-medium text-qg-ink mt-1 tabular-nums">{activeProfile.grade || '—'}</p>
                 </div>
               </div>

@@ -3,6 +3,20 @@ import { getAccessToken, resolveApiUrl } from '../../services/apiService';
 
 const BLOB_CACHE = new Map<string, string>();
 
+/** Evict cached authenticated image object URLs (e.g. after updating or deleting Face ID). */
+export function clearAuthImageCache(urlFragment?: string): void {
+  for (const [key, objUrl] of BLOB_CACHE.entries()) {
+    if (!urlFragment || key.includes(urlFragment)) {
+      try {
+        URL.revokeObjectURL(objUrl);
+      } catch {
+        // ignore revoke errors
+      }
+      BLOB_CACHE.delete(key);
+    }
+  }
+}
+
 interface AuthImageProps {
   src?: string | null;
   alt: string;

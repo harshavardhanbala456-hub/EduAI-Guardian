@@ -33,12 +33,15 @@ import {
   storeDeviceToken,
 } from '../services/deviceService';
 import { analyzeFaces, captureVideoFrame } from '../services/faceAIService';
+import { useAuth } from '../services/authContext';
+import { AuthImage, clearAuthImageCache } from '../components/Proctoring/AuthImage';
 
 interface ProctoringScreenProps {
   onNavigate: (path: string) => void;
 }
 
 export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }) => {
+  const { refreshUser } = useAuth();
   const [examId, setExamId] = useState<string | null>(null);
   const [examDetails, setExamDetails] = useState<any>(null);
   const [enrollmentId, setEnrollmentId] = useState<number | null>(null);
@@ -153,6 +156,11 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
           proctoringAPI.getCloudHealth().catch(() => null),
         ]);
         setFaceEnrolled(Boolean(faceStatus?.enrolled));
+        if (faceStatus?.enrolled && faceStatus?.identity?.reference_image_url) {
+          setCapturedFacePhoto(faceStatus.identity.reference_image_url);
+        } else {
+          setCapturedFacePhoto(null);
+        }
         if (ch) setCloudHealth(ch);
 
         if (resolvedEnrollId) {
@@ -167,14 +175,13 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
             setConsentChecked(true);
             setConsentSaved(true);
           }
-          if (session.face_verified) {
+          if (session.face_verified && faceStatus?.enrolled) {
             setFaceVerified(true);
             setFaceConfidence(session.initial_face_confidence || null);
             setFaceMessage('Facial identity verified for this session.');
-          }
-          if (resolvedEnrollId) {
-            const cachedPhoto = localStorage.getItem(`proctoring_reference_photo_${resolvedEnrollId}`);
-            if (cachedPhoto) setCapturedFacePhoto(cachedPhoto);
+          } else if (!faceStatus?.enrolled) {
+            setFaceVerified(false);
+            setFaceMessage('No Face ID registered yet. Capture your face below to register and verify.');
           }
           if (session.mobile_camera_connected) {
             setMobileConnected(true);
@@ -370,7 +377,9 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
         descriptor: analysis.descriptor,
         reference_image: snapshot,
       });
+      clearAuthImageCache('student-reference');
       setFaceEnrolled(true);
+      await refreshUser();
       if (enrollmentId && snapshot) {
         localStorage.setItem(`proctoring_reference_photo_${enrollmentId}`, snapshot);
       }
@@ -679,17 +688,17 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
               statusLabel={faceVerified ? 'Face Verified' : laptopCamConnected ? 'Ready to Capture' : 'Camera Off'}
             />
 
-            {/* Captured Face Preview Thumbnail */}
+            {/* Captured Face Preview Thumbnail (loaded from DB reference or live capture) */}
             {capturedFacePhoto && (
               <div className="flex items-center gap-3 p-2.5 rounded-xl bg-emerald-50 border border-emerald-200">
-                <img
+                <AuthImage
                   src={capturedFacePhoto}
-                  alt="Captured Student Face"
+                  alt="Registered Student Face"
                   className="w-16 h-12 rounded-lg object-cover border border-emerald-300 shrink-0"
                 />
                 <div className="min-w-0 text-xs">
                   <p className="font-black text-emerald-900 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5" /> Student Face Captured
+                    <CheckCircle2 className="w-3.5 h-3.5" /> {faceVerified ? 'Student Face Verified' : 'Registered Face ID'}
                   </p>
                   <p className="text-[10px] text-emerald-700 leading-tight mt-0.5">
                     Encrypted reference locked for both laptop webcam and mobile camera checks.
@@ -714,7 +723,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
                 className="mt-auto w-full py-3 rounded-xl bg-[#CED4B8] text-slate-950 font-black text-xs uppercase tracking-wider disabled:opacity-40 flex items-center justify-center gap-2"
               >
                 {enrollingFace ? <Loader2 className="w-4 h-4 animate-spin" /> : <UserCheck className="w-4 h-4" />}
-                Capture & Verify Student Face
+                Register & Verify Face ID
               </button>
             ) : (
               <button
