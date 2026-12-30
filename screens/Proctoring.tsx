@@ -226,11 +226,15 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
         if (st.mobile_telemetry) setMobileTelemetry(st.mobile_telemetry);
         setLiveMobileAlert(st.live_mobile_alert || null);
         if (st.lan_ip) setCurrentLanIp(st.lan_ip);
-        if (st.lan_url) setLanUrl(st.lan_url);
+        if (st.lan_url !== undefined) setLanUrl(st.lan_url || '');
         if (st.public_url && !isRemoteHttpsOrigin) setPublicUrl(st.public_url);
         if (st.mobile_note !== undefined) setMobileOriginNote(st.mobile_note || null);
-        // Never leave localhost/127.0.0.1 as the QR base URL — auto-replace with detected LAN HTTPS (:3443) or tunnel origin
-        if (!originAutoDetectedRef.current) {
+        if (isRemoteHttpsOrigin) {
+          setConnectionMode('tunnel');
+          connectionModeRef.current = 'tunnel';
+          setCustomOrigin(window.location.origin);
+        } else if (!originAutoDetectedRef.current) {
+          // Never leave localhost/127.0.0.1 as the QR base URL — auto-replace with detected LAN HTTPS (:3443) or tunnel origin
           const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1|0\.0\.0\.0)(:\d+)?$/i.test(window.location.origin);
           const preferred = connectionModeRef.current === 'lan' ? (st.lan_url || st.recommended_mobile_origin) : st.recommended_mobile_origin;
           if (isLocal && preferred && !/localhost|127\.0\.0\.1/i.test(preferred)) {
@@ -440,12 +444,12 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
   // Generate unique single-use QR pairing token & render real QR code image
   const handleGenerateQR = async (overrideMode?: 'tunnel' | 'lan', overrideOrigin?: string) => {
     if (!sessionId) return;
-    const modeToUse = overrideMode || connectionMode;
+    const modeToUse = isRemoteHttpsOrigin ? 'tunnel' : (overrideMode || connectionMode);
     const originToUse = (
       overrideOrigin ??
-      (modeToUse === 'lan'
-        ? (lanUrl || customOrigin)
-        : (isRemoteHttpsOrigin ? window.location.origin : (publicUrl || customOrigin))) ??
+      (isRemoteHttpsOrigin
+        ? window.location.origin
+        : (modeToUse === 'lan' ? (lanUrl || customOrigin) : (publicUrl || customOrigin))) ??
       window.location.origin
     ).trim();
     setQrLoading(true);
@@ -461,7 +465,7 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
         setQrOriginIp(res.lan_ip);
         setCurrentLanIp(res.lan_ip);
       }
-      if (res.lan_url) setLanUrl(res.lan_url);
+      if (res.lan_url !== undefined) setLanUrl(res.lan_url || '');
       if (res.public_url && !isRemoteHttpsOrigin) setPublicUrl(res.public_url);
       if (res.mobile_note !== undefined) setMobileOriginNote(res.mobile_note || null);
       setQrExpiresAt(new Date(res.expires_at).getTime());
@@ -852,76 +856,89 @@ export const ProctoringScreen: React.FC<ProctoringScreenProps> = ({ onNavigate }
                   Phone Connection Mode
                 </label>
                 <span className="text-[9px] font-mono font-bold text-slate-500">
-                  {connectionMode === 'lan' ? 'DIRECT WI-FI • LOW LATENCY' : 'HTTPS • WORKS ON 5G & WI-FI'}
+                  {isRemoteHttpsOrigin
+                    ? 'VERIFIED HTTPS • WI-FI & 5G'
+                    : (connectionMode === 'lan' ? 'DIRECT WI-FI • LOW LATENCY' : 'HTTPS • WORKS ON 5G & WI-FI')}
                 </span>
               </div>
-              <div className="grid grid-cols-2 gap-2">
-                <button
-                  type="button"
-                  onClick={() => handleSelectConnectionMode('tunnel')}
-                  className={`py-2 px-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                    connectionMode === 'tunnel'
-                      ? 'bg-slate-900 text-[#CED4B8] border-slate-900'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  <ShieldCheck className="w-3.5 h-3.5" /> 5G / HTTPS Tunnel
-                </button>
-                <button
-                  type="button"
-                  onClick={() => handleSelectConnectionMode('lan')}
-                  className={`py-2 px-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
-                    connectionMode === 'lan'
-                      ? 'bg-slate-900 text-[#CED4B8] border-slate-900'
-                      : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
-                  }`}
-                >
-                  <Wifi className="w-3.5 h-3.5" /> Same Wi-Fi (LAN IP)
-                </button>
-              </div>
-              <input
-                type="text"
-                value={customOrigin}
-                onChange={(e) => {
-                  const val = e.target.value;
-                  setCustomOrigin(val);
-                  if (val.trim().toLowerCase().startsWith('http://') && !/localhost|127\.0\.0\.1/i.test(val)) {
-                    setConnectionMode('lan');
-                  } else if (val.trim().toLowerCase().startsWith('https://')) {
-                    setConnectionMode('tunnel');
-                  }
-                }}
-                className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-700"
-                placeholder={connectionMode === 'lan' ? (lanUrl || 'https://10.226.50.164:3443') : (publicUrl || 'https://xxxx.trycloudflare.com')}
-              />
-              {/localhost|127\.0\.0\.1/i.test(customOrigin) && (
-                <p className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-snug">
-                  <strong>Heads up:</strong> <code>localhost</code> will NOT open on a mobile phone. Click <strong>Generate QR</strong> to switch to {connectionMode === 'lan' ? (lanUrl || 'your secure LAN HTTPS URL') : 'your Cloudflare HTTPS tunnel URL'}.
-                </p>
-              )}
-              {connectionMode === 'lan' && qrOriginIp && currentLanIp && qrOriginIp !== currentLanIp && (
-                <div className="text-[10px] text-amber-950 bg-amber-100 border border-amber-400 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
+              {isRemoteHttpsOrigin ? (
+                <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-[11px] leading-snug flex items-start gap-2">
+                  <ShieldCheck className="w-4 h-4 shrink-0 mt-0.5 text-emerald-700" />
                   <span>
-                    <strong>Wi-Fi IP changed</strong> ({qrOriginIp} → <code>{currentLanIp}</code>). Refresh QR to update phone link.
+                    <strong>Verified HTTPS Pairing:</strong> QR codes open directly on <code className="font-mono">{window.location.origin}</code> over both <strong>Wi-Fi &amp; 5G</strong> with full camera access and no certificate warnings.
                   </span>
-                  <button
-                    type="button"
-                    onClick={() => handleGenerateQR('lan', `https://${currentLanIp}:3443`)}
-                    className="px-2 py-1 rounded bg-slate-900 text-[#CED4B8] font-black shrink-0"
-                  >
-                    Refresh
-                  </button>
                 </div>
-              )}
-              {connectionMode === 'lan' && (
-                <p className="text-[10px] text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 leading-snug">
-                  <strong>Same Wi-Fi HTTPS Mode:</strong> Direct LAN speed (~2ms, zero internet lag) via <code>{lanUrl || customOrigin || 'https://<LAN-IP>:3443'}</code>. On first open, if your phone shows <em>"Your connection is not private"</em>, tap <strong>Advanced → Proceed</strong> once to unlock the camera.
-                </p>
-              )}
-              {connectionMode === 'tunnel' && !customOrigin.toLowerCase().startsWith('https://') && (
-                <p className="text-[10px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 leading-snug">
-                  {mobileOriginNote || 'Click Generate QR to auto-start a free Cloudflare HTTPS tunnel so your phone camera opens on 5G or Wi-Fi without extra flags.'}
-                </p>
+              ) : (
+                <>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => handleSelectConnectionMode('tunnel')}
+                      className={`py-2 px-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                        connectionMode === 'tunnel'
+                          ? 'bg-slate-900 text-[#CED4B8] border-slate-900'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <ShieldCheck className="w-3.5 h-3.5" /> 5G / HTTPS Tunnel
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => handleSelectConnectionMode('lan')}
+                      className={`py-2 px-2.5 rounded-xl border text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors ${
+                        connectionMode === 'lan'
+                          ? 'bg-slate-900 text-[#CED4B8] border-slate-900'
+                          : 'bg-white text-slate-700 border-slate-200 hover:bg-slate-50'
+                      }`}
+                    >
+                      <Wifi className="w-3.5 h-3.5" /> Same Wi-Fi (LAN IP)
+                    </button>
+                  </div>
+                  <input
+                    type="text"
+                    value={customOrigin}
+                    onChange={(e) => {
+                      const val = e.target.value;
+                      setCustomOrigin(val);
+                      if (val.trim().toLowerCase().startsWith('http://') && !/localhost|127\.0\.0\.1/i.test(val)) {
+                        setConnectionMode('lan');
+                      } else if (val.trim().toLowerCase().startsWith('https://')) {
+                        setConnectionMode('tunnel');
+                      }
+                    }}
+                    className="w-full px-3 py-1.5 rounded-lg border border-slate-200 text-[11px] font-mono text-slate-700"
+                    placeholder={connectionMode === 'lan' ? (lanUrl || 'https://10.226.50.164:3443') : (publicUrl || 'https://xxxx.trycloudflare.com')}
+                  />
+                  {/localhost|127\.0\.0\.1/i.test(customOrigin) && (
+                    <p className="text-[10px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-2.5 py-1.5 leading-snug">
+                      <strong>Heads up:</strong> <code>localhost</code> will NOT open on a mobile phone. Click <strong>Generate QR</strong> to switch to {connectionMode === 'lan' ? (lanUrl || 'your secure LAN HTTPS URL') : 'your Cloudflare HTTPS tunnel URL'}.
+                    </p>
+                  )}
+                  {connectionMode === 'lan' && qrOriginIp && currentLanIp && qrOriginIp !== currentLanIp && (
+                    <div className="text-[10px] text-amber-950 bg-amber-100 border border-amber-400 rounded-lg px-2.5 py-2 flex items-center justify-between gap-2">
+                      <span>
+                        <strong>Wi-Fi IP changed</strong> ({qrOriginIp} → <code>{currentLanIp}</code>). Refresh QR to update phone link.
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleGenerateQR('lan', `https://${currentLanIp}:3443`)}
+                        className="px-2 py-1 rounded bg-slate-900 text-[#CED4B8] font-black shrink-0"
+                      >
+                        Refresh
+                      </button>
+                    </div>
+                  )}
+                  {connectionMode === 'lan' && (
+                    <p className="text-[10px] text-indigo-900 bg-indigo-50 border border-indigo-200 rounded-lg px-2.5 py-1.5 leading-snug">
+                      <strong>Same Wi-Fi HTTPS Mode:</strong> Direct LAN speed (~2ms, zero internet lag) via <code>{lanUrl || customOrigin || 'https://<LAN-IP>:3443'}</code>. On first open, if your phone shows <em>"Your connection is not private"</em>, tap <strong>Advanced → Proceed</strong> once to unlock the camera.
+                    </p>
+                  )}
+                  {connectionMode === 'tunnel' && !customOrigin.toLowerCase().startsWith('https://') && (
+                    <p className="text-[10px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-2.5 py-1.5 leading-snug">
+                      {mobileOriginNote || 'Click Generate QR to auto-start a free Cloudflare HTTPS tunnel so your phone camera opens on 5G or Wi-Fi without extra flags.'}
+                    </p>
+                  )}
+                </>
               )}
             </div>
 

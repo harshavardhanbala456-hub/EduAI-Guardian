@@ -3,6 +3,8 @@ import json
 import logging
 import os
 import re
+import time
+from concurrent.futures import ThreadPoolExecutor
 from typing import Any, Dict, List, Optional, Tuple
 
 import google.generativeai as genai
@@ -23,6 +25,10 @@ MIN_TRANSCRIPT_WORDS = 40
 MAX_RETRY_ATTEMPTS = 3
 CHUNK_TARGET_WORDS = 1800
 CHUNK_OVERLAP_WORDS = 120
+MAX_EXCERPT_WORDS_PER_CALL = 2400
+TRANSCRIPT_CACHE_TTL_SEC = 300
+TRANSCRIPT_CACHE_MAX = 16
+_TRANSCRIPT_CACHE: Dict[str, Tuple[float, str]] = {}
 
 
 # --- Specific Domain Exceptions (never swallow real root causes) ---
@@ -126,6 +132,19 @@ def fetch_transcript(video_url: str) -> str:
             'Invalid YouTube URL. Please provide a valid youtube.com/watch?v=... or youtu.be/... link.'
         )
 
+    # Short-lived in-memory cache so retries/regenerations skip repeated YouTube downloads
+    cached = _TRANSCRIPT_CACHE.get(video_id)
+    now_ts = time.time()
+    if cached and (now_ts - cached[0]) < TRANSCRIPT_CACHE_TTL_SEC:
+        return cached[1]
+
+    def _cache_and_return(text: str) -> str:
+        if len(_TRANSCRIPT_CACHE) >= TRANSCRIPT_CACHE_MAX:
+            oldest_key = min(_TRANSCRIPT_CACHE, key=lambda k: _TRANSCRIPT_CACHE[k][0])
+            _TRANSCRIPT_CACHE.pop(oldest_key, None)
+        _TRANSCRIPT_CACHE[video_id] = (time.time(), text)
+        return text
+
     try:
         from youtube_transcript_api import YouTubeTranscriptApi
     except ImportError as exc:
@@ -140,7 +159,7 @@ def fetch_transcript(video_url: str) -> str:
         segs = api.fetch(video_id, languages=['en', 'en-US', 'en-GB', 'en-IN'])
         raw = _segments_to_text(segs)
         if raw.strip():
-            return raw
+            return _cache_and_return(raw)
     except Exception as direct_err:
         logger.info('[YouTube API] Direct EN fetch failed for %s: %s', video_id, direct_err)
 
@@ -173,7 +192,7 @@ def fetch_transcript(video_url: str) -> str:
         if selected is not None:
             raw = _segments_to_text(selected.fetch())
             if raw.strip():
-                return raw
+                return _cache_and_return(raw)
     except Exception as fallback_err:
         err_msg = str(fallback_err).lower()
         logger.warning('[YouTube API] Fallback transcript fetch failed for %s: %s', video_id, fallback_err)
@@ -322,7 +341,7 @@ def chunk_transcript(
     return chunks
 
 
-def _call_gemini_json(prompt: str, system_instruction: str, timeout: int = 45) -> Tuple[str, str]:
+def _call_gemini_json(prompt: str, system_instruction: str, timeout: int = 20) -> Tuple[str, str]:
     """
     Call Gemini with strict JSON response_mime_type and automatic fallback across
     active 2026 free-tier Flash-Lite models. Raises specific typed errors on failure.
@@ -623,7 +642,7 @@ def _generate_mcqs_for_chunk(
             correction_errors=last_errors if attempt > 1 else None,
             previous_raw=previous_raw if attempt > 1 else None,
         )
-        raw_text, used_model = _call_gemini_json(prompt, sys_instruct, timeout=45)
+        raw_text, used_model = _call_gemini_json(prompt, sys_instruct, timeout=20)
         previous_raw = raw_text
 
         try:
@@ -696,7 +715,7 @@ Transcript excerpt:
         raw, _ = _call_gemini_json(
             prompt,
             'Return strict JSON only. Generate coding challenges only if the transcript teaches programming.',
-            timeout=35,
+            timeout=15,
         )
         parsed = _parse_json_strict(raw)
         valid, _ = _validate_and_normalize_coding_payload(parsed)
@@ -753,6 +772,64 @@ def _format_for_exam_creator(
     return result
 
 
+def _sample_chunks_for_target(
+    chunks: List[str],
+    mcq_target: int,
+    max_words_per_call: int = MAX_EXCERPT_WORDS_PER_CALL,
+) -> List[Tuple[str, str]]:
+    """
+    Bound the number of Gemini API calls so very long videos (e.g. 46 chunks / 77k words)
+    do NOT trigger 46 sequential requests, 429 rate limits, or 504 timeouts.
+
+    Instead, evenly sample representative excerpts across the full video (start, middle, end):
+      - 3–6 MCQs  -> 1 call  (up to ~2,400 words sampled evenly across all sections)
+      - 7–12 MCQs -> 2 calls (covering first half & second half)
+      - 13–20 MCQs -> 3 calls (covering start, middle & end)
+    """
+    if not chunks:
+        return []
+
+    total = len(chunks)
+    if mcq_target <= 6:
+        max_calls = 1
+    elif mcq_target <= 12:
+        max_calls = 2
+    else:
+        max_calls = 3
+
+    num_calls = min(total, max_calls)
+    sampled: List[Tuple[str, str]] = []
+
+    if num_calls == 1 and total == 1:
+        words = chunks[0].split()
+        text = ' '.join(words[:max_words_per_call]) if len(words) > max_words_per_call else chunks[0]
+        return [(text, 'Full transcript')]
+
+    for call_idx in range(num_calls):
+        start_i = (call_idx * total) // num_calls
+        end_i = max(start_i + 1, ((call_idx + 1) * total) // num_calls)
+        bucket = chunks[start_i:end_i]
+        # Pick up to 3 evenly spaced chunks inside this bucket and allocate word budget equally
+        sample_count = min(len(bucket), 3)
+        if sample_count == 1:
+            chosen_indices = [0]
+        elif sample_count == 2:
+            chosen_indices = [0, len(bucket) - 1]
+        else:
+            chosen_indices = [0, len(bucket) // 2, len(bucket) - 1]
+
+        words_each = max(350, max_words_per_call // sample_count)
+        parts: List[str] = []
+        for ci in chosen_indices:
+            w = bucket[ci].split()
+            excerpt = ' '.join(w[:words_each]) if len(w) > words_each else bucket[ci]
+            parts.append(f'[Part {start_i + ci + 1}/{total}] {excerpt}')
+        label = f'Section {call_idx + 1} of {num_calls} (covering parts {start_i + 1}-{end_i} of {total})'
+        sampled.append(('\n\n'.join(parts), label))
+
+    return sampled
+
+
 def generate_exam_content(
     transcript: str,
     difficulty: str = 'Intermediate',
@@ -761,8 +838,9 @@ def generate_exam_content(
     return_metadata: bool = False,
 ):
     """
-    Preprocess, chunk, dynamically size, generate, retry-correct, validate, and deduplicate
-    exam questions grounded strictly in the YouTube transcript.
+    Preprocess, dynamically size, evenly sample across the full video, generate (with
+    parallel optional coding call), retry-correct, validate, and deduplicate exam questions
+    grounded strictly in the YouTube transcript.
     """
     cleaned = clean_transcript(transcript)
     word_count = count_words(cleaned)
@@ -782,34 +860,50 @@ def generate_exam_content(
     mcq_target = max(3, target_total - coding_slots) if include_coding else target_total
 
     chunks = chunk_transcript(cleaned)
-    per_chunk_base = max(1, mcq_target // len(chunks))
-    remainder = max(0, mcq_target - (per_chunk_base * len(chunks)))
+    sampled_sections = _sample_chunks_for_target(chunks, mcq_target)
+
+    # Launch optional coding challenge in parallel so it adds ~0s to total wall-clock latency
+    coding_future = None
+    executor = ThreadPoolExecutor(max_workers=2) if coding_slots > 0 else None
+    if executor is not None:
+        coding_excerpt = sampled_sections[0][0] if sampled_sections else cleaned[:6000]
+        coding_future = executor.submit(
+            _generate_optional_coding_challenges,
+            coding_excerpt,
+            difficulty,
+            coding_slots,
+        )
 
     collected_mcqs: List[Dict[str, Any]] = []
     engine_used = ''
+    try:
+        remaining = mcq_target
+        for idx, (section_text, section_label) in enumerate(sampled_sections, start=1):
+            if remaining <= 0:
+                break
+            sections_left = len(sampled_sections) - idx + 1
+            section_target = max(1, (remaining + sections_left - 1) // sections_left)
+            chunk_mcqs, engine_used = _generate_mcqs_for_chunk(
+                chunk=section_text,
+                target_count=section_target,
+                difficulty=difficulty,
+                section_label=section_label,
+                existing_questions=[q['question'] for q in collected_mcqs],
+            )
+            collected_mcqs.extend(chunk_mcqs)
+            remaining = mcq_target - len(collected_mcqs)
 
-    for idx, ch in enumerate(chunks, start=1):
-        chunk_target = per_chunk_base + (1 if idx <= remainder else 0)
-        if chunk_target <= 0:
-            continue
-        section_label = f'Section {idx} of {len(chunks)}'
-        chunk_mcqs, engine_used = _generate_mcqs_for_chunk(
-            chunk=ch,
-            target_count=chunk_target,
-            difficulty=difficulty,
-            section_label=section_label,
-            existing_questions=[q['question'] for q in collected_mcqs],
-        )
-        collected_mcqs.extend(chunk_mcqs)
+        coding_items: List[Dict[str, Any]] = []
+        if coding_future is not None:
+            coding_items = coding_future.result(timeout=30)
+    finally:
+        if executor is not None:
+            executor.shutdown(wait=False)
 
     deduped_mcqs = _deduplicate_mcqs(collected_mcqs)[:mcq_target]
 
     if not deduped_mcqs:
         raise GeminiResponseError('No valid unique MCQ questions could be generated from this transcript.')
-
-    coding_items: List[Dict[str, Any]] = []
-    if coding_slots > 0:
-        coding_items = _generate_optional_coding_challenges(cleaned, difficulty, max_coding=coding_slots)
 
     formatted = _format_for_exam_creator(deduped_mcqs, coding_items)
 
@@ -818,7 +912,8 @@ def generate_exam_content(
             'questions': formatted,
             'transcript_length': len(cleaned),
             'transcript_words': word_count,
-            'chunks_processed': len(chunks),
+            'chunks_processed': len(sampled_sections),
+            'total_chunks': len(chunks),
             'requested_count': int(count or 5),
             'generated_count': len(formatted),
             'mcq_count': len(deduped_mcqs),

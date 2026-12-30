@@ -328,6 +328,16 @@ def _is_loopback_origin(origin: str) -> bool:
         return True
 
 
+def _is_local_port_open(port: int, timeout: float = 0.15) -> bool:
+    """Fast loopback probe to confirm a local frontend server is listening before exposing :3443."""
+    import socket
+    try:
+        with socket.create_connection(('127.0.0.1', int(port)), timeout=timeout):
+            return True
+    except OSError:
+        return False
+
+
 def _get_mobile_pairing_origins(
     requested_origin: str = '',
     auto_start_tunnel: bool = False,
@@ -336,9 +346,12 @@ def _get_mobile_pairing_origins(
     """
     Resolve a mobile-reachable pairing origin.
     connection_mode:
-      - 'lan': Force direct same-Wi-Fi LAN IP (e.g. http://10.226.50.164:3000) — zero internet relay lag.
-      - 'tunnel': Prefer HTTPS Cloudflare Quick Tunnel (works on 5G & Wi-Fi with full camera permissions).
-      - 'auto': Prefer explicit HTTPS public origin or active Cloudflare tunnel; fall back to LAN IP.
+      - 'lan': Prefer direct same-Wi-Fi LAN HTTPS (:3443) ONLY when local frontend dev server
+               is actually listening on 127.0.0.1:<port>. In hosted Vercel/HTTPS deployments,
+               safely stay on the verified public HTTPS origin so phones never hit ERR_CONNECTION_RESET.
+      - 'tunnel': Prefer verified HTTPS public origin or Cloudflare Quick Tunnel (Wi-Fi & 5G).
+      - 'auto': Prefer verified HTTPS public origin or active Cloudflare tunnel; fall back to LAN IP
+                only when a local frontend server is running.
     """
     mode = (connection_mode or 'auto').strip().lower()
     env_public = (os.environ.get('MOBILE_PAIRING_PUBLIC_URL') or '').strip().rstrip('/')
@@ -348,51 +361,61 @@ def _get_mobile_pairing_origins(
     except Exception:
         pass
 
+    clean_req = (requested_origin or '').strip().rstrip('/')
+    req_is_https_public = bool(clean_req and clean_req.lower().startswith('https://') and not _is_loopback_origin(clean_req))
+    req_is_old_lhr = 'lhr.life' in clean_req.lower()
+
     port = 3000
-    if requested_origin:
+    if clean_req and not req_is_https_public:
         try:
-            parsed = urlparse(requested_origin)
+            parsed = urlparse(clean_req)
             if parsed.port:
                 port = parsed.port
         except Exception:
             pass
 
+    # Only probe/start the local LAN HTTPS proxy (:3443 -> 127.0.0.1:3000) when Vite is actually running.
+    # When hosted on Vercel (backend-only mode), :3000 is closed and :3443 would cause ERR_CONNECTION_RESET.
+    local_frontend_running = _is_local_port_open(port)
     lan_ip = _detect_lan_ip()
-    lan_http_url = f'http://{lan_ip}:{port}' if lan_ip else ''
+    lan_http_url = f'http://{lan_ip}:{port}' if (lan_ip and local_frontend_running) else ''
     lan_https_url = ensure_lan_https_proxy(
         lan_ip=lan_ip,
         frontend_port=port,
         https_port=DEFAULT_HTTPS_PORT,
-    ) if lan_ip else None
+    ) if (lan_ip and local_frontend_running) else None
     lan_url = lan_https_url or lan_http_url
-
-    clean_req = (requested_origin or '').strip().rstrip('/')
-    req_is_https_public = bool(clean_req and clean_req.lower().startswith('https://') and not _is_loopback_origin(clean_req))
-    req_is_old_lhr = 'lhr.life' in clean_req.lower()
 
     active_tunnel = get_active_tunnel_url()
     used_fallback = False
 
-    if mode == 'lan':
+    if req_is_https_public and not req_is_old_lhr and not local_frontend_running:
+        # Hosted HTTPS deployment (e.g. Vercel): ALWAYS keep QR on the verified HTTPS frontend origin
+        # even if a cached browser tab asks for connection_mode='lan'.
+        resolved = clean_req
+        effective_mode = 'tunnel'
+    elif mode == 'lan':
         if lan_https_url:
-            # Always upgrade plain HTTP LAN origins (e.g. http://10.226.50.164:3000) to HTTPS :3443
-            # so Android Chrome / iOS Safari allow getUserMedia camera access over the same Wi-Fi.
             resolved = lan_https_url
             used_fallback = clean_req != lan_https_url
-        elif clean_req and clean_req.lower().startswith('http://') and not _is_loopback_origin(clean_req):
-            resolved = clean_req
         elif lan_url:
             resolved = lan_url
             used_fallback = clean_req != lan_url
-        else:
-            resolved = active_tunnel or clean_req or 'http://localhost:3000'
+        elif req_is_https_public and not req_is_old_lhr:
+            resolved = clean_req
             used_fallback = True
+        else:
+            resolved = active_tunnel or env_public or clean_req or 'http://localhost:3000'
+            used_fallback = True
+        effective_mode = 'lan' if (local_frontend_running and resolved == lan_url) else 'tunnel'
     elif req_is_https_public and not req_is_old_lhr:
         resolved = clean_req
+        effective_mode = 'tunnel'
     elif active_tunnel:
         resolved = active_tunnel
         used_fallback = True
-    elif auto_start_tunnel:
+        effective_mode = 'tunnel'
+    elif auto_start_tunnel and local_frontend_running:
         started_tunnel = ensure_https_tunnel(port=port)
         if started_tunnel:
             resolved = started_tunnel
@@ -405,22 +428,32 @@ def _get_mobile_pairing_origins(
         else:
             resolved = lan_url or 'http://localhost:3000'
             used_fallback = bool(lan_url)
+        effective_mode = 'tunnel' if resolved.lower().startswith('https://') else 'auto'
     elif env_public and env_public.lower().startswith('https://') and 'lhr.life' not in env_public.lower():
         resolved = env_public
         used_fallback = True
+        effective_mode = 'tunnel'
     elif clean_req and not _is_loopback_origin(clean_req):
         resolved = clean_req
+        effective_mode = 'tunnel' if resolved.lower().startswith('https://') else 'auto'
     elif lan_url:
         resolved = lan_url
         used_fallback = True
+        effective_mode = 'lan'
     else:
         resolved = clean_req or 'http://localhost:3000'
+        effective_mode = 'auto'
 
     is_https = resolved.lower().startswith('https://')
     note = None
     if _is_loopback_origin(resolved):
         note = 'Could not detect LAN IP or start HTTPS tunnel. Paste a public HTTPS URL so your phone can open the camera.'
-    elif mode == 'lan' and is_https:
+    elif not local_frontend_running and is_https:
+        note = (
+            f'Verified HTTPS mode ({resolved}): works directly on both Wi-Fi and 5G with full phone camera access '
+            'and zero certificate warnings.'
+        )
+    elif effective_mode == 'lan' and is_https:
         note = (
             f'Same Wi-Fi HTTPS mode ({resolved}): direct LAN speed with zero internet relay lag. '
             'Keep laptop & phone on the same Wi-Fi. On first open, your phone may show '
@@ -440,7 +473,7 @@ def _get_mobile_pairing_origins(
         'lan_http_url': lan_http_url,
         'lan_https_enabled': bool(lan_https_url),
         'public_url': active_tunnel or (resolved if is_https and resolved != lan_https_url else env_public),
-        'connection_mode': 'lan' if mode == 'lan' else ('tunnel' if is_https else 'auto'),
+        'connection_mode': effective_mode,
         'is_https': is_https,
         'used_fallback_lan': used_fallback,
         'mobile_note': note,
