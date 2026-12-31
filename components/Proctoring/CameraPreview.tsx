@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState, useImperativeHandle, forwardRef } from 'react';
 import { Camera, AlertTriangle, CheckCircle2, RefreshCw, ShieldAlert } from 'lucide-react';
 import { Button } from '../ui/Button';
+import { formatCameraError, openBestCameraStream } from '../../services/cameraService';
 
 interface CameraPreviewProps {
   onPermissionGranted?: () => void;
@@ -39,6 +40,7 @@ export const CameraPreview = forwardRef<CameraHandle, CameraPreviewProps>(({
   const [error, setError] = useState<string>('');
   const [starting, setStarting] = useState<boolean>(false);
   const hasAutoStarted = useRef(false);
+  const attemptRef = useRef(0);
 
   const stopStream = (s: MediaStream | null) => {
     if (s) {
@@ -50,29 +52,22 @@ export const CameraPreview = forwardRef<CameraHandle, CameraPreviewProps>(({
   };
 
   const startCamera = async () => {
-    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
-      const msg = 'Camera API requires a secure HTTPS connection (or localhost) and a modern browser.';
-      setError(msg);
-      onPermissionDenied?.(msg);
-      return;
-    }
+    attemptRef.current += 1;
+    const myAttempt = attemptRef.current;
 
     setStarting(true);
     setError('');
     try {
-      const mediaStream = await navigator.mediaDevices.getUserMedia({
-        video: {
-          facingMode: 'user',
-          width: { ideal: 640 },
-          height: { ideal: 480 },
-        },
-        audio: false,
+      const { stream: mediaStream } = await openBestCameraStream({
+        isCancelled: () => attemptRef.current !== myAttempt,
       });
 
       mediaStream.getVideoTracks().forEach((track) => {
         track.onended = () => {
-          setError('Laptop webcam disconnected or permission revoked.');
-          onStreamEnded?.();
+          if (attemptRef.current === myAttempt) {
+            setError('Laptop webcam disconnected or permission revoked.');
+            onStreamEnded?.();
+          }
         };
       });
 
@@ -82,18 +77,14 @@ export const CameraPreview = forwardRef<CameraHandle, CameraPreviewProps>(({
       });
       onPermissionGranted();
     } catch (err: any) {
-      let msg = 'Camera access was denied or no webcam was found. Please allow camera permission and try again.';
-      if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
-        msg = 'Camera permission denied. Enable camera access in your browser address bar settings and click Retry.';
-      } else if (err?.name === 'NotFoundError' || err?.name === 'DevicesNotFoundError') {
-        msg = 'No laptop webcam detected. Connect a working camera before starting the examination.';
-      } else if (err?.name === 'NotReadableError' || err?.name === 'TrackStartError') {
-        msg = 'Your camera is currently in use by another application. Close other camera apps and click Retry.';
-      }
+      if (err?.name === 'CancelledError' || attemptRef.current !== myAttempt) return;
+      const msg = formatCameraError(err);
       setError(msg);
       onPermissionDenied?.(msg);
     } finally {
-      setStarting(false);
+      if (attemptRef.current === myAttempt) {
+        setStarting(false);
+      }
     }
   };
 

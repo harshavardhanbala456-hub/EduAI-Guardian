@@ -5,6 +5,7 @@ import { Button } from '../ui/Button';
 import { analyzeFaces, captureVideoFrame } from '../../services/faceAIService';
 import { proctoringAPI } from '../../services/apiService';
 import { useAuth } from '../../services/authContext';
+import { formatCameraError, openBestCameraStream } from '../../services/cameraService';
 import { clearAuthImageCache } from './AuthImage';
 
 interface FaceIdModalProps {
@@ -27,67 +28,120 @@ export const FaceIdModal: React.FC<FaceIdModalProps> = ({
   const { refreshUser } = useAuth();
   const videoRef = useRef<HTMLVideoElement>(null);
   const streamRef = useRef<MediaStream | null>(null);
+  const attemptRef = useRef(0);
 
+  const [stream, setStream] = useState<MediaStream | null>(null);
+  const [cameras, setCameras] = useState<MediaDeviceInfo[]>([]);
+  const [selectedDeviceId, setSelectedDeviceId] = useState<string>('');
   const [status, setStatus] = useState<ModalStatus>('idle');
   const [consent, setConsent] = useState(true);
   const [message, setMessage] = useState('Center your face in the frame.');
   const [preview, setPreview] = useState<string | null>(null);
 
   const stopCamera = useCallback(() => {
+    attemptRef.current += 1;
     if (streamRef.current) {
-      streamRef.current.getTracks().forEach((t) => t.stop());
+      streamRef.current.getTracks().forEach((t) => {
+        try {
+          t.onended = null;
+          t.stop();
+        } catch {
+          // ignore
+        }
+      });
       streamRef.current = null;
     }
     if (videoRef.current) {
       videoRef.current.srcObject = null;
     }
+    setStream(null);
   }, []);
 
-  const startCamera = useCallback(async () => {
-    if (!navigator.mediaDevices?.getUserMedia) {
-      setStatus('error');
-      setMessage('Camera access requires HTTPS or localhost.');
-      return;
-    }
-    stopCamera();
-    setStatus('starting');
-    setPreview(null);
-    setMessage('Starting camera…');
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({
-        video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } },
-        audio: false,
+  const startCamera = useCallback(async (preferredDeviceId?: string) => {
+    // Cancel any in-flight start and release any prior track first
+    attemptRef.current += 1;
+    const myAttempt = attemptRef.current;
+
+    if (streamRef.current) {
+      streamRef.current.getTracks().forEach((t) => {
+        try {
+          t.onended = null;
+          t.stop();
+        } catch {
+          // ignore
+        }
       });
-      streamRef.current = stream;
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-        await videoRef.current.play().catch(() => {});
+      streamRef.current = null;
+    }
+    setStream(null);
+    setPreview(null);
+    setStatus('starting');
+    setMessage('Starting camera…');
+
+    try {
+      const opened = await openBestCameraStream({
+        preferredDeviceId,
+        isCancelled: () => attemptRef.current !== myAttempt,
+      });
+
+      if (attemptRef.current !== myAttempt) {
+        opened.stream.getTracks().forEach((t) => t.stop());
+        return;
       }
+
+      opened.stream.getVideoTracks().forEach((track) => {
+        track.onended = () => {
+          if (attemptRef.current === myAttempt) {
+            setStatus('error');
+            setMessage('Camera disconnected. Click Retry camera to reconnect.');
+          }
+        };
+      });
+
+      streamRef.current = opened.stream;
+      setCameras(opened.devices);
+      if (opened.activeDeviceId) setSelectedDeviceId(opened.activeDeviceId);
+      setStream(opened.stream);
       setStatus('ready');
       setMessage('Look straight at the camera in clear light.');
     } catch (err: any) {
+      if (err?.name === 'CancelledError' || attemptRef.current !== myAttempt) return;
       setStatus('error');
-      if (err?.name === 'NotAllowedError' || err?.name === 'PermissionDeniedError') {
-        setMessage('Camera permission denied. Allow access in your browser bar and retry.');
-      } else if (err?.name === 'NotFoundError') {
-        setMessage('No webcam detected on this device.');
-      } else {
-        setMessage('Camera unavailable. Close other apps using it and retry.');
-      }
+      setMessage(formatCameraError(err));
     }
-  }, [stopCamera]);
+  }, []);
 
+  // Attach MediaStream only after the portal <video> node is mounted in the DOM
   useEffect(() => {
-    if (open) {
-      setConsent(true);
-      startCamera();
-    } else {
+    if (!open || !stream || !videoRef.current) return;
+    const el = videoRef.current;
+    el.srcObject = stream;
+    el.play().catch(() => {});
+  }, [open, stream]);
+
+  // Brief debounce prevents React 19 StrictMode mount→cleanup→remount from racing getUserMedia
+  useEffect(() => {
+    if (!open) {
       stopCamera();
       setStatus('idle');
       setPreview(null);
+      return;
     }
-    return () => stopCamera();
-  }, [open, startCamera, stopCamera]);
+    setConsent(true);
+    const timer = window.setTimeout(() => {
+      startCamera(selectedDeviceId || undefined);
+    }, 90);
+    return () => {
+      window.clearTimeout(timer);
+      stopCamera();
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [open]);
+
+  const handleCameraChange = (nextDeviceId: string) => {
+    setSelectedDeviceId(nextDeviceId);
+    startCamera(nextDeviceId || undefined);
+  };
 
   const handleCapture = async () => {
     if (!consent) {
@@ -95,8 +149,8 @@ export const FaceIdModal: React.FC<FaceIdModalProps> = ({
       return;
     }
     const videoEl = videoRef.current;
-    if (!videoEl || videoEl.readyState < 2) {
-      setMessage('Camera is not ready yet.');
+    if (!videoEl || videoEl.readyState < 2 || !videoEl.videoWidth) {
+      setMessage('Camera frame is still warming up. Wait a second and try again.');
       return;
     }
 
@@ -169,7 +223,7 @@ export const FaceIdModal: React.FC<FaceIdModalProps> = ({
             <Button
               variant="primary"
               size="sm"
-              onClick={startCamera}
+              onClick={() => startCamera(selectedDeviceId || undefined)}
               leftIcon={<RefreshCw className="w-3.5 h-3.5" />}
             >
               Retry camera
@@ -234,6 +288,26 @@ export const FaceIdModal: React.FC<FaceIdModalProps> = ({
             </div>
           )}
         </div>
+
+        {cameras.length > 1 && status !== 'saved' && (
+          <div className="flex items-center justify-between gap-3">
+            <label htmlFor="face-id-camera-select" className="text-xs font-medium text-qg-muted shrink-0">
+              Camera
+            </label>
+            <select
+              id="face-id-camera-select"
+              value={selectedDeviceId}
+              onChange={(e) => handleCameraChange(e.target.value)}
+              className="flex-1 h-9 px-3 rounded-[10px] border border-qg-line bg-qg-surface text-[12.5px] text-qg-ink focus:outline-none focus:border-qg-cobalt"
+            >
+              {cameras.map((cam, idx) => (
+                <option key={cam.deviceId || idx} value={cam.deviceId}>
+                  {cam.label || `Camera ${idx + 1}`}
+                </option>
+              ))}
+            </select>
+          </div>
+        )}
 
         <p
           className={`text-[13px] leading-snug ${
